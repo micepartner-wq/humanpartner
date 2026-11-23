@@ -4,7 +4,9 @@ const SUPABASE_ANON_KEY =
     process.env.SUPABASE_ANON_KEY?.trim() || "sb_publishable_ed3YwBi-h_8cxpx5YO2lXQ_RhNhtvpv";
 
 const DEFAULT_PUBLIC_CACHE_CONTROL = "public, max-age=60, s-maxage=600, stale-while-revalidate=86400";
-const HOME_PUBLIC_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=60";
+const HOME_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
+const CASES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
+const NOTICES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const MEMORY_CACHE_TTL_MS = 60 * 1000;
 
 const responseCache = new Map<string, { expiresAt: number; payload: unknown }>();
@@ -170,16 +172,33 @@ const sortByDisplayOrder = (items: SupabaseRow[]) =>
         return createdAtTime(b.created_at) - createdAtTime(a.created_at);
     });
 
+const sortCasesByLatestCreated = (items: SupabaseRow[]) =>
+    [...items].sort((a, b) => {
+        const aOrder = toNumber(a.display_order, Number.MAX_SAFE_INTEGER);
+        const bOrder = toNumber(b.display_order, Number.MAX_SAFE_INTEGER);
+        if (aOrder !== bOrder) return aOrder - bOrder;
+
+        const createdDelta = createdAtTime(b.created_at) - createdAtTime(a.created_at);
+        return createdDelta;
+    });
+
+const noticeSortTimestamp = (item: SupabaseRow) => {
+    const createdAt = createdAtTime(item.created_at);
+    if (createdAt > 0) return createdAt;
+    return createdAtTime(item.published_at);
+};
+
 const sortNoticeSummaries = (items: SupabaseRow[]) =>
     [...items].sort((a, b) => {
         const aOrder = toNumber(a.display_order, Number.MAX_SAFE_INTEGER);
         const bOrder = toNumber(b.display_order, Number.MAX_SAFE_INTEGER);
         if (aOrder !== bOrder) return aOrder - bOrder;
 
-        const publishedDelta = createdAtTime(b.published_at) - createdAtTime(a.published_at);
-        if (publishedDelta !== 0) return publishedDelta;
+        const createdDelta = noticeSortTimestamp(b) - noticeSortTimestamp(a);
+        if (createdDelta !== 0) return createdDelta;
 
-        return createdAtTime(b.created_at) - createdAtTime(a.created_at);
+        const publishedDelta = createdAtTime(b.published_at) - createdAtTime(a.published_at);
+        return publishedDelta;
     });
 
 const sortFaqRows = (items: SupabaseRow[]) =>
@@ -340,8 +359,22 @@ const getCachedPayload = async (key: string, loader: () => Promise<unknown>) => 
     return payload;
 };
 
+const isCasesRoute = (routePath: string) =>
+    routePath === "/cases" || routePath.startsWith("/cases/");
+
+const isHomeRoute = (routePath: string) => routePath === "/home";
+
+const isNoticesRoute = (routePath: string) =>
+    routePath === "/notices" || routePath.startsWith("/notices/");
+
 const getPublicCacheControl = (routePath: string) =>
-    routePath === "/home" ? HOME_PUBLIC_CACHE_CONTROL : DEFAULT_PUBLIC_CACHE_CONTROL;
+    isHomeRoute(routePath)
+        ? HOME_PUBLIC_CACHE_CONTROL
+        : isCasesRoute(routePath)
+            ? CASES_PUBLIC_CACHE_CONTROL
+            : isNoticesRoute(routePath)
+                ? NOTICES_PUBLIC_CACHE_CONTROL
+                : DEFAULT_PUBLIC_CACHE_CONTROL;
 
 const setPublicResponseHeaders = (res: {
     setHeader: (name: string, value: string) => void;
@@ -350,16 +383,43 @@ const setPublicResponseHeaders = (res: {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
 };
 
+const normalizeNoticeId = (value: unknown) => {
+    const raw = toStringValue(value);
+    if (!raw) return "";
+    try {
+        return decodeURIComponent(raw).normalize("NFC");
+    } catch {
+        return raw.normalize("NFC");
+    }
+};
+
+const decodeRouteSegment = (segment: string) => {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return segment;
+    }
+};
+
 const getNormalizedRoutePath = (rawPath: string) => {
-    const stripped = rawPath.replace(/^\/api\/public/, "") || "/";
+    const pathWithoutQuery = rawPath.split("?")[0] || "/";
+    const stripped = pathWithoutQuery.replace(/^\/api\/public/, "") || "/";
     return stripped.startsWith("/") ? stripped : `/${stripped}`;
+};
+
+const getQueryParamFromRawPath = (rawPath: string, key: string) => {
+    const queryString = rawPath.split("?")[1] || "";
+    const params = new URLSearchParams(queryString);
+    const value = params.get(key);
+    return value ? value.trim() : "";
 };
 
 const getRouteSegments = (rawPath: string) =>
     getNormalizedRoutePath(rawPath)
         .replace(/^\/+|\/+$/g, "")
         .split("/")
-        .filter(Boolean);
+        .filter(Boolean)
+        .map(decodeRouteSegment);
 
 const createNoticeSummary = (item: SupabaseRow) => ({
     id: toStringValue(item.id),
@@ -424,14 +484,13 @@ const loadHomePayload = async () => {
                 is_active: "eq.true",
             },
             order: "display_order.asc,created_at.desc",
-            limit: 3,
         }),
         safeFetchSupabaseRows("notice_posts", {
             select: NOTICE_SUMMARY_SELECT,
             filters: {
                 is_active: "eq.true",
             },
-            order: "display_order.asc,published_at.desc,created_at.desc",
+            order: "display_order.asc,created_at.desc,published_at.desc",
             limit: 3,
         }, [], { quietOnSchemaError: true }),
         fetchSupabaseRows("popups", {
@@ -462,7 +521,7 @@ const loadHomePayload = async () => {
     return {
         generatedAt: new Date().toISOString(),
         heroBanners: sortByDisplayOrder(heroBanners),
-        installationCases: sortByDisplayOrder(installationCases).map(createCaseSummary),
+        installationCases: sortCasesByLatestCreated(installationCases).slice(0, 3).map(createCaseSummary),
         noticeSummaries: sortNoticeSummaries(noticeRows).map(createNoticeSummary),
         popups: sortByDisplayOrder(popups),
         companyIntroImageUrl,
@@ -570,7 +629,7 @@ const loadNoticesPayload = async () => {
         filters: {
             is_active: "eq.true",
         },
-        order: "display_order.asc,published_at.desc,created_at.desc",
+        order: "created_at.desc,published_at.desc,display_order.asc",
     }, [], { quietOnSchemaError: true });
 
     return {
@@ -580,39 +639,33 @@ const loadNoticesPayload = async () => {
 };
 
 const loadNoticeDetailPayload = async (id: string) => {
-    const [detailRows, summaryRows] = await Promise.all([
-        safeFetchSupabaseRows("notice_posts", {
-            select: NOTICE_DETAIL_SELECT,
-            filters: {
-                id: `eq.${id}`,
-                is_active: "eq.true",
-            },
-            limit: 1,
-        }, [], { quietOnSchemaError: true }),
-        safeFetchSupabaseRows("notice_posts", {
-            select: NOTICE_SUMMARY_SELECT,
-            filters: {
-                is_active: "eq.true",
-            },
-            order: "display_order.asc,published_at.desc,created_at.desc",
-        }, [], { quietOnSchemaError: true }),
-    ]);
+    const detailRows = await safeFetchSupabaseRows("notice_posts", {
+        select: NOTICE_DETAIL_SELECT,
+        filters: {
+            is_active: "eq.true",
+        },
+        order: "created_at.desc,published_at.desc,display_order.asc",
+    }, [], { quietOnSchemaError: true });
 
-    const orderedNotices = sortNoticeSummaries(summaryRows).map(createNoticeSummary);
-    const currentIndex = orderedNotices.findIndex((item) => item.id === id);
+    const normalizedTargetId = normalizeNoticeId(id);
+    const orderedDetailRows = sortNoticeSummaries(detailRows);
+    const orderedNotices = orderedDetailRows.map(createNoticeSummary);
+    const currentIndex = orderedNotices.findIndex((item) => normalizeNoticeId(item.id) === normalizedTargetId);
+    const matchedDetail =
+        currentIndex >= 0 ? orderedDetailRows[currentIndex] : orderedDetailRows.find((item) => normalizeNoticeId(item.id) === normalizedTargetId);
 
     return {
         generatedAt: new Date().toISOString(),
-        post: detailRows[0]
+        post: matchedDetail
             ? {
-                  ...detailRows[0],
-                  imageUrl: toStringValue(detailRows[0].image_url),
-                  publishedAt: toIsoDate(detailRows[0].published_at),
-                  contentHtml: toStringValue(detailRows[0].content_html),
-                  displayOrder: toNumber(detailRows[0].display_order),
-                  isActive: detailRows[0].is_active !== false,
-                  created_at: toOptionalString(detailRows[0].created_at),
-                  updated_at: toOptionalString(detailRows[0].updated_at),
+                  ...matchedDetail,
+                  imageUrl: toStringValue(matchedDetail.image_url),
+                  publishedAt: toIsoDate(matchedDetail.published_at),
+                  contentHtml: toStringValue(matchedDetail.content_html),
+                  displayOrder: toNumber(matchedDetail.display_order),
+                  isActive: matchedDetail.is_active !== false,
+                  created_at: toOptionalString(matchedDetail.created_at),
+                  updated_at: toOptionalString(matchedDetail.updated_at),
               }
             : null,
         previousNotice: currentIndex > 0 ? orderedNotices[currentIndex - 1] : null,
@@ -655,7 +708,7 @@ const loadCompanyPayload = async () => {
     };
 };
 
-const loadPayloadForPath = async (path: string) => {
+const loadPayloadForPath = async (path: string, rawPath: string) => {
     const segments = getRouteSegments(path);
 
     if (segments.length === 0) {
@@ -687,6 +740,10 @@ const loadPayloadForPath = async (path: string) => {
     }
 
     if (segments[0] === "notices" && segments.length === 1) {
+        const noticeId = getQueryParamFromRawPath(rawPath, "id");
+        if (noticeId) {
+            return loadNoticeDetailPayload(noticeId);
+        }
         return loadNoticesPayload();
     }
 
@@ -718,16 +775,23 @@ export const handlePublicDataRequest = async (
         return;
     }
 
-    const routePath = getNormalizedRoutePath(req.path || req.originalUrl || "/");
+    const rawPath = req.originalUrl || req.path || "/";
+    const routePath = getNormalizedRoutePath(rawPath);
+    const noticeId = routePath === "/notices" ? getQueryParamFromRawPath(rawPath, "id") : "";
+    const cacheKey = noticeId ? `${routePath}?id=${encodeURIComponent(noticeId)}` : routePath;
 
     try {
-        const payload = await getCachedPayload(routePath, async () => {
-            const nextPayload = await loadPayloadForPath(routePath);
+        const loadPayload = async () => {
+            const nextPayload = await loadPayloadForPath(routePath, rawPath);
             if (nextPayload === null) {
                 throw new Error("NOT_FOUND");
             }
             return nextPayload;
-        });
+        };
+
+        const payload = isHomeRoute(routePath) || isCasesRoute(routePath) || isNoticesRoute(routePath)
+            ? await loadPayload()
+            : await getCachedPayload(cacheKey, loadPayload);
 
         setPublicResponseHeaders(res, routePath);
         res.json(payload);

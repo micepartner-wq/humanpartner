@@ -41,11 +41,13 @@ export const INSTALLATION_CASE_FILTER_TABS: FilterTabItem[] = [
   { label: '전체', value: 'all', to: '/cases' },
   { label: '임시사무실', value: 'temporary-office', to: '/cases?tab=temporary-office' },
   { label: '공공기관', value: 'public-institution', to: '/cases?tab=public-institution' },
+  { label: '행사', value: 'category:행사', to: `/cases?tab=${encodeURIComponent('category:행사')}` },
 ];
 
 export const INSTALLATION_CASE_CATEGORY_OPTIONS = [
   { label: '임시사무실', value: '임시사무실' },
   { label: '공공기관', value: '공공기관' },
+  { label: '행사', value: '행사' },
 ] as const;
 
 export const NOTICE_FILTER_TABS: FilterTabItem[] = [
@@ -97,6 +99,12 @@ export const STATIC_PUBLIC_MEGA_MENU_ITEMS = {
       to: '/cases?tab=public-institution',
       imageUrl: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
       description: '공공기관과 교육 현장 중심의 납품 및 구축 사례를 확인할 수 있습니다.',
+    },
+    {
+      label: '행사',
+      to: `/cases?tab=${encodeURIComponent('category:행사')}`,
+      imageUrl: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
+      description: '학술대회, 워크숍, 전시부스 등 행사어때의 행사 운영 사례를 확인할 수 있습니다.',
     },
   ],
   notice: [

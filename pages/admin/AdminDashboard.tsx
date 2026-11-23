@@ -10,9 +10,11 @@ import {
   LogOut,
   MessageSquare,
   Package,
+  PartyPopper,
   Settings,
   User,
   Users,
+  FileText,
 } from 'lucide-react';
 import { useAuth } from '../../src/context/AuthContext';
 
@@ -37,6 +39,12 @@ const navItems: NavItem[] = [
     label: '회사소개 비주얼 관리',
     description: '회사소개 공통 비주얼과 요약 콘텐츠 관리',
     icon: Building2,
+  },
+  {
+    path: '/admin/events',
+    label: '행사 서비스 관리',
+    description: '행사어때 소개 페이지(/events) 문구 관리',
+    icon: PartyPopper,
   },
   {
     path: '/admin/public-visuals',
@@ -68,12 +76,7 @@ const navItems: NavItem[] = [
     description: '고객 문의 응답 관리',
     icon: MessageSquare,
   },
-  {
-    path: '/admin/main-reviews',
-    label: '메인 리뷰 카드',
-    description: '메인 리뷰 섹션 카드 관리',
-    icon: ImageIcon,
-  },
+
   {
     path: '/admin/cms',
     label: '콘텐츠 관리',
@@ -91,6 +94,12 @@ const navItems: NavItem[] = [
     label: '회원 관리',
     description: '회원 정보 및 관리자 권한 관리',
     icon: Users,
+  },
+  {
+    path: '/admin/notices',
+    label: '정보센터/자료실 관리',
+    description: '공지사항 및 자료실 콘텐츠 관리',
+    icon: FileText,
   },
 ];
 

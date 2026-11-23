@@ -30,6 +30,7 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuMounted, setMobileMenuMounted] = useState(false);
   const [expandedMobileItem, setExpandedMobileItem] = useState<string | null>(null);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [activeMegaMenuPath, setActiveMegaMenuPath] = useState<string | null>(null);
   const [activeMegaMenuIndex, setActiveMegaMenuIndex] = useState(0);
   const [productMegaMenuItems, setProductMegaMenuItems] = useState<CategoryTabItem[]>(
@@ -41,9 +42,10 @@ export const Header: React.FC = () => {
   const [publicVisuals, setPublicVisuals] = useState<PublicVisualsContent | null>(preloadedPublicVisuals || null);
   const primaryNavItems = PUBLIC_NAV_ITEMS.filter((item) => !item.cta);
   const ctaNavItem = PUBLIC_NAV_ITEMS.find((item) => item.cta);
-  const loginPath = "/admin/login";
+  const loginPath = "/login";
   const isAuthSettling = !initialized || loading;
   const isAdminSession = initialized && !loading && !!user && isAdmin;
+  const isUserSession = initialized && !loading && !!user && !isAdmin;
   const activeMegaMenuItem = primaryNavItems.find((item) => item.path === activeMegaMenuPath) || null;
   const megaMenuLookup = useMemo(
     () => buildPublicMegaMenuItems(publicVisuals, installationCaseCategories),
@@ -194,6 +196,34 @@ export const Header: React.FC = () => {
     }
   }, [activeMegaMenuIndex, megaMenuItems.length]);
 
+  // 아래로 스크롤하면 헤더를 숨기고, 위로 스크롤하면 다시 보여준다.
+  useEffect(() => {
+    const HEADER_HEIGHT = 80;
+    const MIN_DELTA = 8;
+    let lastY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+
+      if (currentY <= HEADER_HEIGHT) {
+        setIsHeaderHidden(false);
+        lastY = currentY;
+      } else if (Math.abs(delta) >= MIN_DELTA) {
+        setIsHeaderHidden(delta > 0);
+        lastY = currentY;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // 페이지를 이동하면 항상 헤더를 보여준다.
+  useEffect(() => {
+    setIsHeaderHidden(false);
+  }, [location.pathname]);
+
   const openMobileMenu = () => {
     setMobileMenuMounted(true);
     window.requestAnimationFrame(() => {
@@ -221,7 +251,11 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="w-full border-b border-slate-200 bg-white">
+    <header
+      className={`sticky top-0 z-50 w-full border-b border-slate-200 bg-white transition-transform duration-300 ease-out ${
+        isHeaderHidden && !activeMegaMenuPath && !mobileMenuMounted ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="relative" onMouseLeave={() => setActiveMegaMenuPath(null)}>
         <Container size="wide">
           <div className="flex h-[80px] items-center justify-between gap-6">
@@ -283,6 +317,15 @@ export const Header: React.FC = () => {
                     로그아웃
                   </button>
                 </>
+              ) : isUserSession ? (
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  onMouseEnter={() => setActiveMegaMenuPath(null)}
+                  className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-[15px] font-semibold tracking-tight text-slate-800 transition-colors hover:bg-slate-50"
+                >
+                  로그아웃
+                </button>
               ) : (
                 <Link
                   to={loginPath}
@@ -496,6 +539,17 @@ export const Header: React.FC = () => {
                     로그아웃
                   </button>
                 </>
+              ) : isUserSession ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    void logout();
+                  }}
+                  className="flex w-full items-center justify-center py-2 text-[14px] font-medium text-slate-500 hover:text-slate-900"
+                >
+                  로그아웃
+                </button>
               ) : (
                 <Link
                   to={loginPath}

@@ -21,6 +21,7 @@ export interface NoticePost {
   attachments?: NoticeAttachment[];
   displayOrder: number;
   isActive: boolean;
+  downloadCount?: number;
   created_at?: string;
   updated_at?: string;
 }
@@ -254,19 +255,30 @@ ${ATTACHMENT_BLOCK_START}
 ${ATTACHMENT_BLOCK_END}`;
 };
 
+const getNoticeSortTimestamp = (item: Pick<NoticePost, 'created_at' | 'publishedAt'>) => {
+  const createdAt = item.created_at ? new Date(item.created_at).getTime() : 0;
+  if (createdAt > 0) return createdAt;
+
+  const publishedAt = item.publishedAt ? new Date(item.publishedAt).getTime() : 0;
+  return Number.isNaN(publishedAt) ? 0 : publishedAt;
+};
+
 const sortNoticePosts = (items: NoticePost[]) =>
   [...items].sort((a, b) => {
     const aOrder = Number.isFinite(a.displayOrder) ? a.displayOrder : Number.MAX_SAFE_INTEGER;
     const bOrder = Number.isFinite(b.displayOrder) ? b.displayOrder : Number.MAX_SAFE_INTEGER;
+    
+    // 1. 노출 순서가 다르면 우선 적용 (1, 2, 3 오름차순)
     if (aOrder !== bOrder) return aOrder - bOrder;
 
+    // 2. 노출 순서가 같으면 최신 생성일자 순
+    const createdDelta = getNoticeSortTimestamp(b) - getNoticeSortTimestamp(a);
+    if (createdDelta !== 0) return createdDelta;
+
+    // 3. 생성일자까지 같으면 게시일 순
     const aPublishedAt = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
     const bPublishedAt = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    if (aPublishedAt !== bPublishedAt) return bPublishedAt - aPublishedAt;
-
-    const aCreatedAt = a.created_at ? new Date(a.created_at).getTime() : 0;
-    const bCreatedAt = b.created_at ? new Date(b.created_at).getTime() : 0;
-    return bCreatedAt - aCreatedAt;
+    return bPublishedAt - aPublishedAt;
   });
 
 const normalizeRecord = (record: Record<string, unknown>): NoticePost => ({
@@ -280,6 +292,7 @@ const normalizeRecord = (record: Record<string, unknown>): NoticePost => ({
   attachments: Array.isArray(record.attachments) ? record.attachments : [],
   displayOrder: Number(record.display_order || 0),
   isActive: record.is_active !== false,
+  downloadCount: typeof record.download_count === 'number' ? record.download_count : 0,
   created_at: typeof record.created_at === 'string' ? record.created_at : undefined,
   updated_at: typeof record.updated_at === 'string' ? record.updated_at : undefined,
 });
@@ -411,6 +424,8 @@ export const getPublicNoticePostById = async (id: string): Promise<PublicNoticeP
 
 export const getNoticePostByIdWithFallback = getPublicNoticePostById;
 
+export const getNoticeDetailPath = (id: string) => `/notice/${encodeURIComponent(id)}`;
+
 export const addNoticePost = async (post: NoticeFormInput): Promise<NoticePost> => {
   const payload = {
     id: createNoticeId(post.title),
@@ -490,4 +505,25 @@ export const deleteNoticePost = async (id: string): Promise<void> => {
     .eq('id', id);
 
   if (error) throw error;
+};
+
+export const incrementNoticeDownloadCount = async (id: string, currentCount: number = 0): Promise<void> => {
+  try {
+    const { error: rpcError } = await supabase.rpc('increment_notice_download_count', { p_notice_id: id });
+    
+    if (rpcError) {
+      // Supabase 한도 초과 페널티로 인해 컬럼이 존재하지 않는 경우 (PGRST204 등) 에러 무시
+      const { data } = await supabase.from(TABLE_NAME).select('download_count').eq('id', id).single();
+      const freshCount = data ? (data.download_count || 0) : currentCount;
+      
+      const { error: updateError } = await supabase
+        .from(TABLE_NAME)
+        .update({ download_count: freshCount + 1 })
+        .eq('id', id);
+        
+      // updateError가 발생해도 콘솔에 빨간 에러를 띄우지 않고 조용히 넘깁니다 (기능 임시 보류)
+    }
+  } catch (error) {
+    // Unexpected error 무시
+  }
 };

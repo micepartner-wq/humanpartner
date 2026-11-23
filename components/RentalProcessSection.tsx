@@ -6,6 +6,7 @@ import {
   Settings2 
 } from 'lucide-react';
 import { Container } from './ui/Container';
+import { Reveal } from './ui/Reveal';
 
 interface ProcessStep {
   step: string;
@@ -52,12 +53,12 @@ export const RentalProcessSection: React.FC = () => {
         </div>
 
         <div className="flex gap-4 overflow-x-auto pb-8 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-2 md:pb-0 lg:grid-cols-4 lg:gap-6">
-          {steps.map((item) => {
+          {steps.map((item, index) => {
             const Icon = item.icon;
             return (
+              <Reveal key={item.step} delay={index * 100} className="flex min-w-[280px] md:min-w-0">
               <article
-                key={item.step}
-                className="group relative flex min-w-[280px] flex-col items-center rounded-[8px] border border-slate-200 bg-white p-10 text-center transition-all hover:border-brand-primary/10 hover:shadow-xl hover:shadow-black/[0.03] md:min-w-0 md:items-start md:text-left"
+                className="group relative flex w-full min-w-[280px] flex-col items-center rounded-[8px] border border-slate-200 bg-white p-10 text-center transition-all hover:border-brand-primary/10 hover:shadow-xl hover:shadow-black/[0.03] md:min-w-0 md:items-start md:text-left"
               >
                 <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-[8px] bg-slate-50 text-slate-600 transition-colors group-hover:bg-brand-primary/5 group-hover:text-brand-primary">
                   <Icon size={28} strokeWidth={1.5} />
@@ -73,6 +74,7 @@ export const RentalProcessSection: React.FC = () => {
                   {item.description}
                 </p>
               </article>
+              </Reveal>
             );
           })}
         </div>

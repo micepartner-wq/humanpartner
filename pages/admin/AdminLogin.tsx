@@ -201,10 +201,6 @@ export const AdminLogin: React.FC = () => {
             )}
           </button>
 
-          <p className="mt-3 text-center text-xs text-gray-500">
-            관리자 승인된 Google 이메일로 로그인해 주세요.
-          </p>
-
           <div className="mt-6 border-t border-gray-200 pt-6">
             <p className="text-center text-sm text-gray-600">
               아직 계정이 없으신가요?{' '}

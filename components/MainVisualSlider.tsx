@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { Container } from './ui/Container';
 import { ResponsiveImage } from './ui/ResponsiveImage';
 import { Banner } from '../src/api/cmsApi';
-import { getPublicHomeData } from '../src/api/publicDataApi';
+import { getPublicHomeData, subscribePublicDataInvalidation } from '../src/api/publicDataApi';
 import { usePrerenderData } from '../src/prerender/context';
 
 interface VisualSlide {
@@ -17,38 +17,7 @@ interface VisualSlide {
     brandText: string;
 }
 
-const fallbackSlides: VisualSlide[] = [
-    {
-        id: 'fallback-1',
-        title: '휴먼파트너 렌탈',
-        subtitle: '기업 사무가구와 IT 장비를 빠르게 구성하고 설치하는 종합 B2B 렌탈 솔루션입니다.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1900&q=80',
-        link: '/products',
-        buttonText: '렌탈 품목 보기',
-        brandText: 'HUMAN PARTNER',
-    },
-    {
-        id: 'fallback-2',
-        title: '기업 프로젝트 맞춤 렌탈',
-        subtitle: '상담부터 견적, 설치, 운영 지원까지 휴먼파트너가 한 번에 진행합니다.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1900&q=80',
-        link: '/quote-request',
-        buttonText: '견적 문의하기',
-        brandText: 'ENTERPRISE RENTAL',
-    },
-    {
-        id: 'fallback-3',
-        title: '사무가구·복합기·노트북 종합렌탈',
-        subtitle: '프로젝트 일정과 공간 환경에 맞춰 설치와 운영 지원까지 안정적으로 제공합니다.',
-        imageUrl:
-            'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1900&q=80',
-        link: '/cases',
-        buttonText: '설치 사례 보기',
-        brandText: 'B2B SOLUTION',
-    },
-];
+const fallbackSlides: VisualSlide[] = [];
 
 const mapBannerToSlide = (banner: Banner, index: number): VisualSlide | null => {
     if (!banner.image_url) return null;
@@ -77,7 +46,7 @@ export const MainVisualSlider: React.FC = () => {
         [preloadedHomeData?.heroBanners],
     );
     const [slides, setSlides] = useState<VisualSlide[]>(preloadedSlides.length > 0 ? preloadedSlides : fallbackSlides);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(preloadedSlides.length === 0);
     const [activeIndex, setActiveIndex] = useState(0);
     const [paused, setPaused] = useState(false);
 
@@ -136,14 +105,18 @@ export const MainVisualSlider: React.FC = () => {
     };
 
     useEffect(() => {
+        let isMounted = true;
+
         const loadSlides = async () => {
             try {
-                if (preloadedSlides.length > 0) {
+                if (preloadedSlides.length > 0 && isMounted) {
                     setSlides(preloadedSlides);
                     setLoading(false);
                 }
 
                 const { heroBanners } = await getPublicHomeData();
+                if (!isMounted) return;
+                
                 const banners = heroBanners as Banner[];
                 const mappedSlides = banners
                     .map(mapBannerToSlide)
@@ -151,12 +124,22 @@ export const MainVisualSlider: React.FC = () => {
                 setSlides(mappedSlides.length > 0 ? mappedSlides : fallbackSlides);
             } catch (error) {
                 console.error('Failed to load main visual slides:', error);
-                setSlides(fallbackSlides);
+                if (isMounted) setSlides(fallbackSlides);
             } finally {
-                setLoading(false);
+                if (isMounted) setLoading(false);
             }
         };
+
         loadSlides();
+        
+        const unsubscribe = subscribePublicDataInvalidation(() => {
+            void loadSlides();
+        });
+
+        return () => {
+            isMounted = false;
+            unsubscribe();
+        };
     }, [preloadedSlides]);
 
     const slideCount = slides.length;
@@ -186,10 +169,12 @@ export const MainVisualSlider: React.FC = () => {
 
     if (loading && slides.length === 0) {
         return (
-            <section className="relative h-[500px] bg-slate-900 md:h-[72vh] lg:h-[78vh]">
-                <div className="flex h-full items-center justify-center">
-                    <Loader2 className="animate-spin text-white" size={38} />
-                </div>
+            <section className="bg-white py-0">
+                <Container size="wide" className="!px-0 md:!px-8">
+                    <div className="relative h-[280px] overflow-hidden bg-slate-900 md:h-[500px] md:rounded-2xl lg:h-[600px] flex items-center justify-center">
+                        <Loader2 className="animate-spin text-white/50" size={38} />
+                    </div>
+                </Container>
             </section>
         );
     }

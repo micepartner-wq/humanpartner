@@ -1,6 +1,5 @@
 import * as nodemailer from "nodemailer";
 import * as dotenv from "dotenv";
-import type { Request, Response } from "express";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { handlePublicDataRequest } from "./publicData";
@@ -61,7 +60,7 @@ export const sendSiteEmailV2 = onRequest(
             smtpSecureSecret,
         ],
     },
-    async (req: Request, res: Response) => {
+    async (req, res) => {
         if (req.method !== "POST") {
             res.status(405).send("Method Not Allowed");
             return;
@@ -135,7 +134,7 @@ export const publicDataV1 = onRequest(
         cors: true,
         invoker: "public",
     },
-    async (req: Request, res: Response) => {
+    async (req, res) => {
         await handlePublicDataRequest(req, res);
     },
 );

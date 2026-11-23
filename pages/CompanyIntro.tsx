@@ -4,6 +4,7 @@ import { PublicPageEditButton } from '../components/admin/PublicPageEditButton';
 import { NaverMapEmbed } from '../components/company/NaverMapEmbed';
 import { CompanySectionsEditor } from '../components/company/CompanySectionsEditor';
 import { Seo } from '../components/Seo';
+import { attachReveal, countUp } from '../src/utils/reveal';
 import { Container } from '../components/ui/Container';
 import { ResponsiveImage } from '../components/ui/ResponsiveImage';
 import { saveCompanyPageContent } from '../src/api/companyContentApi';
@@ -75,6 +76,7 @@ export const CompanyIntro: React.FC = () => {
   const [isTabOpen, setIsTabOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -124,6 +126,38 @@ export const CompanyIntro: React.FC = () => {
 
   const canInlineEdit = !authLoading && !!user && !!userProfile && isAdmin;
   const activeHtml = companyContent.bodySections[COMPANY_BODY_SECTION_KEY_BY_TAB[activeSection]];
+
+  // 본문은 CMS에서 만든 HTML이라, 렌더된 뒤 요소별로 등장 효과를 붙인다.
+  useEffect(() => {
+    const root = bodyRef.current;
+    if (!root || isEditing) return undefined;
+
+    const cleanups: Array<() => void> = [];
+    Array.from(root.children).forEach((node) => {
+      const el = node as HTMLElement;
+      const tag = el.tagName;
+
+      if (tag === 'UL') {
+        // 통계 목록: 카드처럼 순차 확대 + 숫자 카운트업
+        Array.from(el.children).forEach((item, index) => {
+          const strong = item.querySelector('strong');
+          cleanups.push(
+            attachReveal(item as HTMLElement, 'zoom-in', index * 100, () => {
+              if (strong) countUp(strong as HTMLElement);
+            }),
+          );
+        });
+      } else if (tag === 'IMG' || tag === 'FIGURE') {
+        cleanups.push(attachReveal(el, 'zoom-in'));
+      } else if (tag === 'H3' && activeSection === 'company-vision') {
+        cleanups.push(attachReveal(el, 'fade-right'));
+      } else {
+        cleanups.push(attachReveal(el, 'fade-up'));
+      }
+    });
+
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [activeHtml, activeSection, isEditing]);
 
   const startInlineEdit = () => {
     setDraftContent(companyContent);
@@ -325,6 +359,7 @@ export const CompanyIntro: React.FC = () => {
             {!isEditing && (
               <>
                 <div
+                  ref={bodyRef}
                   className="prose prose-slate mx-auto max-w-[860px] text-[16px] leading-[2.05] text-slate-700 md:text-[18px] md:leading-[2.1] [&_h2]:mt-0 [&_h2]:mb-8 [&_h2]:text-[30px] [&_h2]:font-bold [&_h2]:tracking-[-0.03em] [&_h2]:leading-[1.25] [&_h2]:text-slate-900 md:[&_h2]:mb-10 md:[&_h2]:text-[44px] [&_h3]:mt-16 [&_h3]:mb-5 [&_h3]:text-[24px] [&_h3]:font-bold [&_h3]:tracking-[-0.02em] [&_h3]:leading-[1.35] [&_h3]:text-slate-900 [&_p]:my-5 [&_p]:break-keep [&_strong]:font-bold [&_ul]:my-6 [&_ul]:space-y-3 [&_li]:leading-[1.9] [&_img]:my-8 [&_img]:w-full [&_img]:rounded-[10px] [&_img]:border [&_img]:border-slate-200 [&_img]:shadow-sm md:[&_img]:my-10"
                   dangerouslySetInnerHTML={{ __html: activeHtml }}
                 />

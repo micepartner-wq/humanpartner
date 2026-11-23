@@ -223,6 +223,7 @@ const getQuoteInquiryEmailHtml = (
                                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                                             ${createDetailRow("업체명", getDisplayValue(payload.companyName))}
                                                             ${createDetailRow("담당자명", getDisplayValue(payload.contactName))}
+                                                            ${createDetailRow("유입경로", getDisplayValue(payload.referralSources?.join(', ')))}
                                                             ${createDetailRow("이메일", getMailtoLink(payload.email))}
                                                             ${createDetailRow(
                                                                 "렌탈 기간",

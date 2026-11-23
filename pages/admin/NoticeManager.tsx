@@ -146,6 +146,7 @@ export const NoticeManager: React.FC = () => {
   const handleAttachmentUpload = async (index: number) => {
     const input = document.createElement('input');
     input.type = 'file';
+    input.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,application/pdf,image/*';
     input.onchange = async (event) => {
       const file = (event.target as HTMLInputElement).files?.[0];
       if (!file) return;
@@ -313,49 +314,65 @@ export const NoticeManager: React.FC = () => {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((item) => (
-          <article key={item.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-              <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
-              <div className="absolute right-3 top-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(item)}
-                  className="rounded-lg bg-white/90 p-2 text-slate-700 shadow-sm backdrop-blur"
-                  title={item.isActive ? '비활성화' : '활성화'}
-                >
-                  {item.isActive ? <Eye size={16} /> : <EyeOff size={16} />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditModal(item)}
-                  className="rounded-lg bg-white/90 p-2 text-slate-700 shadow-sm backdrop-blur"
-                  title="수정"
-                >
-                  <Edit2 size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item)}
-                  className="rounded-lg bg-white/90 p-2 text-red-500 shadow-sm backdrop-blur"
-                  title="삭제"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-            <div className="space-y-3 p-5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">{item.category}</span>
-                <span className="text-xs font-medium text-slate-400">{item.publishedAt}</span>
-              </div>
-              <h2 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900">{item.title}</h2>
-              <p className="line-clamp-2 text-sm leading-6 text-slate-500">{item.excerpt}</p>
-              <p className="text-xs text-slate-400">첨부 {item.attachments?.length || 0}개</p>
-            </div>
-          </article>
-        ))}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        {items.length === 0 ? (
+          <div className="p-10 text-center text-slate-400">등록된 자료가 없습니다.</div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {items.map((item) => (
+              <article key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 hover:bg-slate-50 transition">
+                <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg bg-slate-100 hidden sm:block">
+                  <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{item.category}</span>
+                    {!item.isActive && (
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">비활성</span>
+                    )}
+                    <span className="text-xs text-slate-400">{item.publishedAt}</span>
+                  </div>
+                  <h2 className="truncate text-base font-bold text-slate-900">{item.title}</h2>
+                  <div className="mt-1 flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                    <span className="truncate max-w-full sm:max-w-[200px] md:max-w-md">{item.excerpt}</span>
+                    <div className="flex items-center gap-2 font-semibold">
+                      <span>첨부 {item.attachments?.length || 0}개</span>
+                      {(item.category === 'resources' || item.category === '자료실') && (
+                        <span className="text-[#001e45]">· 다운로드 {item.downloadCount || 0}회</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0 mt-3 sm:mt-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(item)}
+                    className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 transition"
+                    title={item.isActive ? '비활성화' : '활성화'}
+                  >
+                    {item.isActive ? <Eye size={18} /> : <EyeOff size={18} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(item)}
+                    className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 transition"
+                    title="수정"
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="rounded-lg p-2 text-red-500 hover:bg-red-50 transition"
+                    title="삭제"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
 
       {showModal && (

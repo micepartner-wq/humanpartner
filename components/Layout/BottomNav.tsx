@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Boxes, Building2, Headset, LayoutGrid, Send } from 'lucide-react';
+import { Bell, Boxes, Building2, Headset, LayoutGrid, PartyPopper, Send } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { isPublicNavActive, PUBLIC_NAV_ITEMS, type PublicNavIcon } from '../../src/config/publicNavigation';
 
@@ -10,6 +10,7 @@ const navIcons: Record<PublicNavIcon, React.ReactNode> = {
     bell: <Bell size={18} />,
     headset: <Headset size={18} />,
     send: <Send size={18} />,
+    partyPopper: <PartyPopper size={18} />,
 };
 
 export const BottomNav: React.FC = () => {

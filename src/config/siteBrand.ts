@@ -1,3 +1,16 @@
+export const sitePlatforms = {
+  rental: {
+    name: "렌탈어때",
+    url: "https://rentalpartner.kr/",
+    tagline: "사무가구·IT장비 B2B 렌탈 몰",
+  },
+  event: {
+    name: "행사어때",
+    url: "https://miceday.co.kr/",
+    tagline: "행사·전시·팝업 렌탈 플랫폼",
+  },
+} as const;
+
 export const siteBrand = {
   header: {
     logoText: "HUMAN PARTNER",

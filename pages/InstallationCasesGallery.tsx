@@ -143,10 +143,6 @@ export const InstallationCasesGallery: React.FC = () => {
     );
   });
   const orderedFilteredCases = useMemo(() => {
-    if (activeTab !== 'all') {
-      return filteredCases;
-    }
-
     return [...filteredCases].sort((a, b) => {
       const aCreatedAt = a.created_at ? new Date(a.created_at).getTime() : 0;
       const bCreatedAt = b.created_at ? new Date(b.created_at).getTime() : 0;
@@ -159,7 +155,7 @@ export const InstallationCasesGallery: React.FC = () => {
       const bOrder = typeof b.display_order === 'number' ? b.display_order : Number.MAX_SAFE_INTEGER;
       return aOrder - bOrder;
     });
-  }, [activeTab, filteredCases]);
+  }, [filteredCases]);
 
   const totalPages = Math.max(1, Math.ceil(orderedFilteredCases.length / CASES_PER_PAGE));
   const safeCurrentPage = Math.min(currentPage, totalPages);

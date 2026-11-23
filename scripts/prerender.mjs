@@ -139,6 +139,10 @@ const STATIC_ROUTES = [
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   {
+    route: '/events',
+    sitemap: { changefreq: 'monthly', priority: '0.8' },
+  },
+  {
     route: '/quote-request',
     sitemap: { changefreq: 'monthly', priority: '0.9' },
   },
@@ -206,6 +210,18 @@ const sortByDisplayOrder = (items) => {
     const aCreated = a.created_at ? new Date(a.created_at).getTime() : 0;
     const bCreated = b.created_at ? new Date(b.created_at).getTime() : 0;
     return bCreated - aCreated;
+  });
+};
+
+const sortCasesByLatestCreated = (items) => {
+  return [...items].sort((a, b) => {
+    const aCreated = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const bCreated = b.created_at ? new Date(b.created_at).getTime() : 0;
+    if (aCreated !== bCreated) return bCreated - aCreated;
+
+    const aOrder = typeof a.display_order === 'number' ? a.display_order : Number.MAX_SAFE_INTEGER;
+    const bOrder = typeof b.display_order === 'number' ? b.display_order : Number.MAX_SAFE_INTEGER;
+    return aOrder - bOrder;
   });
 };
 
@@ -460,6 +476,47 @@ const loadDatasets = async () => {
   };
 };
 
+const buildRssXml = (datasets) => {
+  const rssItems = [];
+
+  datasets.noticePosts.forEach((post) => {
+    if (!post?.id || !post.is_active) return;
+    const url = new URL(`/notice/${post.id}`, SITE_URL).toString();
+    const pubDate = new Date(post.updated_at || post.published_at || post.created_at).toUTCString();
+    rssItems.push(`    <item>
+      <title><![CDATA[${post.title}]]></title>
+      <link>${url}</link>
+      <description><![CDATA[${post.excerpt || ''}]]></description>
+      <pubDate>${pubDate}</pubDate>
+      <guid>${url}</guid>
+    </item>`);
+  });
+
+  datasets.installationCases.forEach((post) => {
+    if (!post?.id || !post.is_active) return;
+    const url = new URL(`/cases/${post.id}`, SITE_URL).toString();
+    const pubDate = new Date(post.created_at).toUTCString();
+    rssItems.push(`    <item>
+      <title><![CDATA[${post.title}]]></title>
+      <link>${url}</link>
+      <description><![CDATA[${post.subtitle || ''}]]></description>
+      <pubDate>${pubDate}</pubDate>
+      <guid>${url}</guid>
+    </item>`);
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>휴먼파트너</title>
+    <link>${SITE_URL}</link>
+    <description>종합렌탈 전문기업 휴먼파트너의 소식과 설치 사례</description>
+    <language>ko</language>
+${rssItems.join('\n')}
+  </channel>
+</rss>`;
+};
+
 const buildPrerenderEntries = (datasets) => {
   const baseData = datasets
     ? {
@@ -495,12 +552,13 @@ const buildPrerenderEntries = (datasets) => {
 
   const noticeSummaries = datasets.noticePosts.map(mapNoticeSummary);
   const caseSummaries = datasets.installationCases.map(mapCaseSummary);
+  const latestCaseSummaries = sortCasesByLatestCreated(datasets.installationCases).slice(0, 3).map(mapCaseSummary);
 
   setRouteData('/', {
     home: {
       generatedAt: datasets.generatedAt,
       heroBanners: datasets.heroBanners,
-      installationCases: caseSummaries.slice(0, 3),
+      installationCases: latestCaseSummaries,
       noticeSummaries: noticeSummaries.slice(0, 3),
       popups: datasets.popups,
       companyIntroImageUrl: datasets.companyIntroImageUrl,
@@ -745,6 +803,9 @@ const run = async () => {
 
   const sitemapXml = buildSitemapXml(prerenderEntries.map((entry) => entry.sitemap));
   await writeFile(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  const rssXml = buildRssXml(datasets);
+  await writeFile(path.join(distDir, 'rss.xml'), rssXml, 'utf8');
 
   await rm(path.join(projectRoot, '.prerender'), { recursive: true, force: true });
 };

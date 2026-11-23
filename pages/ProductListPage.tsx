@@ -1,7 +1,6 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Container } from '../components/ui/Container';
 import { ResponsiveImage } from '../components/ui/ResponsiveImage';
-import { PublicPageEditButton } from '../components/admin/PublicPageEditButton';
 import { Loader2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Seo } from '../components/Seo';
@@ -350,10 +349,6 @@ export const ProductListPage: React.FC = () => {
                     </div>
                     <div className="absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(0,18,46,0.95)_0%,rgba(1,12,34,0.84)_46%,rgba(0,7,22,0.96)_100%)]" />
                     <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.16)_0%,rgba(0,0,0,0.22)_100%)]" />
-
-                    <div className="absolute right-4 top-4 z-20 md:right-8 md:top-8">
-                        <PublicPageEditButton to="/admin/products" label="카테고리 이미지 수정" />
-                    </div>
 
                     <div className="relative z-20 flex h-[280px] items-center justify-center px-6 py-6 text-center md:h-[420px] md:px-10 md:py-20">
                         <div className="max-w-3xl">

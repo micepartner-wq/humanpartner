@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowUp, FileText, MonitorPlay } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Container } from "../ui/Container";
-import { siteBrand } from "../../src/config/siteBrand";
+import { siteBrand, sitePlatforms } from "../../src/config/siteBrand";
 
 type FooterLink = {
   label: string;
@@ -89,6 +89,24 @@ export function Footer() {
               </ul>
             ))}
 
+            <ul className="space-y-4 text-[15px] font-semibold tracking-[-0.02em] text-white">
+              {[
+                { ...sitePlatforms.rental, colorClass: "text-blue-500 hover:text-blue-400" },
+                { ...sitePlatforms.event, colorClass: "text-emerald-400 hover:text-emerald-300" },
+              ].map((platform) => (
+                <li key={platform.name}>
+                  <a
+                    href={`${platform.url}?utm_source=humanpartner&utm_medium=footer`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`transition-colors ${platform.colorClass}`}
+                  >
+                    {platform.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
             <ul className="col-span-2 space-y-4 text-[15px] font-semibold tracking-[-0.02em] text-white md:col-span-1">
               <li>
                 <a
@@ -164,29 +182,7 @@ export function Footer() {
         </>
       )}
 
-      <div className="fixed bottom-[100px] right-4 z-[60] flex flex-col gap-2 md:bottom-12 md:right-8">
-        <a
-          href={footer.kakaoChatUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg bg-[#fde500] shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:h-12 md:w-12"
-          aria-label={footer.kakaoButtonAriaLabel}
-        >
-          <img
-            src={footer.kakaoImagePath}
-            alt={footer.kakaoButtonAriaLabel}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-          />
-        </a>
 
-        <button
-          onClick={scrollToTop}
-          className="group flex h-12 w-12 items-center justify-center rounded-lg bg-[#001E45] text-white shadow-md transition-all duration-500 hover:bg-[#0b2a5a] hover:shadow-lg md:h-12 md:w-12 translate-y-0 scale-100 opacity-100 blur-0"
-          aria-label={footer.scrollTopAriaLabel}
-        >
-          <ArrowUp size={20} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-        </button>
-      </div>
     </footer>
   );
 }

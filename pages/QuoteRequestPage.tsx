@@ -18,7 +18,6 @@ import { Link } from "react-router-dom";
 import { Seo } from "../components/Seo";
 import { Container } from "../components/ui/Container";
 import { PublicCollectionHero } from "../components/PublicCollectionHero";
-import { PublicPageEditButton } from "../components/admin/PublicPageEditButton";
 import { DeferredDatePicker } from "../components/ui/DeferredDatePicker";
 import { useAuth } from "../src/context/AuthContext";
 import {
@@ -101,6 +100,7 @@ const BUDGET_OPTIONS = [
 ];
 
 const ETC_PRODUCT_LABEL = TEXT.etc;
+const REFERRAL_SOURCES = ['네이버', '구글', '블로그', '지인', '기타'];
 
 const initialForm: QuoteInquiryPayload = {
   companyName: "",
@@ -108,6 +108,7 @@ const initialForm: QuoteInquiryPayload = {
   phone: "",
   email: "",
   neededProducts: [],
+  referralSources: [],
   rentalStart: "",
   rentalEnd: "",
   quantity: "",
@@ -447,7 +448,6 @@ export const QuoteRequestPage: React.FC = () => {
         title={TEXT.heroTitle}
         description={TEXT.heroDescription}
         imageUrl="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80"
-        topRightAction={<PublicPageEditButton to="/admin/public-visuals" label="상단 배너 수정" />}
       />
 
       <Container size="detail" className="max-w-4xl mx-auto">
@@ -517,126 +517,155 @@ export const QuoteRequestPage: React.FC = () => {
               </label>
             </div>
 
-            <div className="space-y-3">
-              <p className="flex items-center gap-2 text-sm font-bold text-slate-700">
-                <Boxes size={16} className="text-[#001e45]" />
-                {TEXT.products}
-                <RequiredDot />
-              </p>
+            <div className="grid items-start gap-5 md:grid-cols-2">
+              <div className="min-w-0 space-y-3">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                  <Boxes size={16} className="text-[#001e45]" />
+                  {TEXT.products}
+                  <RequiredDot />
+                </p>
 
-              {formData.neededProducts.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {formData.neededProducts.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#001e45] px-3 py-1.5 text-xs font-semibold text-white"
-                    >
-                      {item === ETC_PRODUCT_LABEL && etcProduct.trim() ? `${ETC_PRODUCT_LABEL}(${etcProduct.trim()})` : item}
+                <div className="relative" ref={modalRef}>
+                  <button
+                    type="button"
+                    onClick={() => setShowCategoryModal((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-500 outline-none transition hover:border-slate-300 focus:border-[#001e45] focus:ring-4 focus:ring-[#001e45]/10"
+                  >
+                    {loadingCategories
+                      ? TEXT.loadingCategories
+                      : formData.neededProducts.length > 0
+                        ? `${formData.neededProducts.length}${TEXT.categorySelectedSuffix}`
+                        : TEXT.categoryPlaceholder}
+                    <ChevronDown size={18} className={`transition-transform ${showCategoryModal ? "rotate-180" : ""}`} />
+                  </button>
+
+                  {showCategoryModal && !loadingCategories && (
+                    <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[360px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+                      {categoryGroups.length > 0 ? (
+                        <div className="space-y-4">
+                          {categoryGroups.map((group) => (
+                            <div key={group.parentName}>
+                              <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#001e45]">
+                                {group.parentName}
+                              </p>
+                              <div className="space-y-1">
+                                {group.children.map((child) => {
+                                  const active = formData.neededProducts.includes(child);
+                                  return (
+                                    <label
+                                      key={child}
+                                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                                        active ? "bg-[#001e45]/5 text-[#001e45]" : "text-slate-600 hover:bg-slate-50"
+                                      }`}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={active}
+                                        onChange={() => toggleNeededProduct(child)}
+                                        className="h-4 w-4 rounded border-slate-300 accent-[#001e45]"
+                                      />
+                                      {child}
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+
+                          <div>
+                            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">{TEXT.directInput}</p>
+                            <label
+                              className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                                formData.neededProducts.includes(ETC_PRODUCT_LABEL)
+                                  ? "bg-[#001e45]/5 text-[#001e45]"
+                                  : "text-slate-600 hover:bg-slate-50"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={formData.neededProducts.includes(ETC_PRODUCT_LABEL)}
+                                onChange={() => toggleNeededProduct(ETC_PRODUCT_LABEL)}
+                                className="h-4 w-4 rounded border-slate-300 accent-[#001e45]"
+                              />
+                              {TEXT.etc} ({TEXT.etcDescription})
+                            </label>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="py-4 text-center text-sm text-slate-400">{TEXT.categoryPlaceholder}</p>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => toggleNeededProduct(item)}
-                        className="rounded-full p-0.5 hover:bg-white/20"
-                        aria-label={`${item} remove`}
+                        onClick={() => setShowCategoryModal(false)}
+                        className="mt-4 w-full rounded-xl bg-[#001e45] py-2.5 text-sm font-bold text-white transition hover:bg-[#132f66]"
                       >
-                        <X size={12} />
+                        {TEXT.categoryClose}
                       </button>
-                    </span>
-                  ))}
+                    </div>
+                  )}
                 </div>
-              )}
 
-              <div className="relative" ref={modalRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowCategoryModal((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-500 outline-none transition hover:border-slate-300 focus:border-[#001e45] focus:ring-4 focus:ring-[#001e45]/10"
-                >
-                  {loadingCategories
-                    ? TEXT.loadingCategories
-                    : formData.neededProducts.length > 0
-                      ? `${formData.neededProducts.length}${TEXT.categorySelectedSuffix}`
-                      : TEXT.categoryPlaceholder}
-                  <ChevronDown size={18} className={`transition-transform ${showCategoryModal ? "rotate-180" : ""}`} />
-                </button>
-
-                {showCategoryModal && !loadingCategories && (
-                  <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[360px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-                    {categoryGroups.length > 0 ? (
-                      <div className="space-y-4">
-                        {categoryGroups.map((group) => (
-                          <div key={group.parentName}>
-                            <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#001e45]">
-                              {group.parentName}
-                            </p>
-                            <div className="space-y-1">
-                              {group.children.map((child) => {
-                                const active = formData.neededProducts.includes(child);
-                                return (
-                                  <label
-                                    key={child}
-                                    className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                                      active ? "bg-[#001e45]/5 text-[#001e45]" : "text-slate-600 hover:bg-slate-50"
-                                    }`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={active}
-                                      onChange={() => toggleNeededProduct(child)}
-                                      className="h-4 w-4 rounded border-slate-300 accent-[#001e45]"
-                                    />
-                                    {child}
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-
-                        <div>
-                          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">{TEXT.directInput}</p>
-                          <label
-                            className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                              formData.neededProducts.includes(ETC_PRODUCT_LABEL)
-                                ? "bg-[#001e45]/5 text-[#001e45]"
-                                : "text-slate-600 hover:bg-slate-50"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={formData.neededProducts.includes(ETC_PRODUCT_LABEL)}
-                              onChange={() => toggleNeededProduct(ETC_PRODUCT_LABEL)}
-                              className="h-4 w-4 rounded border-slate-300 accent-[#001e45]"
-                            />
-                            {TEXT.etc} ({TEXT.etcDescription})
-                          </label>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="py-4 text-center text-sm text-slate-400">{TEXT.categoryPlaceholder}</p>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setShowCategoryModal(false)}
-                      className="mt-4 w-full rounded-xl bg-[#001e45] py-2.5 text-sm font-bold text-white transition hover:bg-[#132f66]"
-                    >
-                      {TEXT.categoryClose}
-                    </button>
+                {formData.neededProducts.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {formData.neededProducts.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#001e45] px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        {item === ETC_PRODUCT_LABEL && etcProduct.trim() ? `${ETC_PRODUCT_LABEL}(${etcProduct.trim()})` : item}
+                        <button
+                          type="button"
+                          onClick={() => toggleNeededProduct(item)}
+                          className="rounded-full p-0.5 hover:bg-white/20"
+                          aria-label={`${item} remove`}
+                        >
+                          <X size={12} />
+                        </button>
+                      </span>
+                    ))}
                   </div>
                 )}
+
+                {formData.neededProducts.includes(ETC_PRODUCT_LABEL) && (
+                  <input
+                    type="text"
+                    value={etcProduct}
+                    onChange={(event) => setEtcProduct(event.target.value)}
+                    placeholder={TEXT.etcPlaceholder}
+                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition focus:border-[#001e45] focus:ring-4 focus:ring-[#001e45]/10"
+                  />
+                )}
+
+                {selectedProductsSummary && <p className="text-sm text-slate-500">{selectedProductsSummary}</p>}
               </div>
-
-              {formData.neededProducts.includes(ETC_PRODUCT_LABEL) && (
-                <input
-                  type="text"
-                  value={etcProduct}
-                  onChange={(event) => setEtcProduct(event.target.value)}
-                  placeholder={TEXT.etcPlaceholder}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition focus:border-[#001e45] focus:ring-4 focus:ring-[#001e45]/10"
-                />
-              )}
-
-              {selectedProductsSummary && <p className="text-sm text-slate-500">{selectedProductsSummary}</p>}
+              <fieldset className="min-w-0">
+                <legend className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700">
+                  <MapPin size={16} className="text-[#001e45]" />
+                  유입경로
+                </legend>
+                <div className="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-slate-200 px-4 py-3">
+                  {REFERRAL_SOURCES.map((source) => (
+                    <label key={source} className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm font-medium text-slate-700">
+                      <input
+                        type="checkbox"
+                        name="referralSources"
+                        value={source}
+                        checked={formData.referralSources?.includes(source) || false}
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          setFormData((prev) => ({
+                            ...prev,
+                            referralSources: checked ? [source] : [],
+                          }));
+                        }}
+                        className="h-4 w-4 rounded border-slate-300 accent-[#001e45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#001e45]"
+                      />
+                      {source}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">

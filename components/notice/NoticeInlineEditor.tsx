@@ -93,6 +93,7 @@ export const NoticeInlineEditor: React.FC<NoticeInlineEditorProps> = ({
   const handleAttachmentUpload = async (index: number) => {
     const input = document.createElement('input');
     input.type = 'file';
+    input.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,application/pdf,image/*';
     input.onchange = async (event) => {
       const file = (event.target as HTMLInputElement).files?.[0];
       if (!file) return;
@@ -106,7 +107,8 @@ export const NoticeInlineEditor: React.FC<NoticeInlineEditorProps> = ({
         }
       } catch (error) {
         console.error('Failed to upload attachment:', error);
-        alert('파일 업로드에 실패했습니다.');
+        const message = error instanceof Error ? error.message : String(error);
+        alert(`파일 업로드에 실패했습니다.\n상세 오류: ${message}`);
       } finally {
         setUploadingAttachmentIndex(null);
       }

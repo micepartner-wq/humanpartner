@@ -4,7 +4,6 @@ import { Loader2, Paperclip, Plus, Search } from "lucide-react";
 import { PublicCollectionHero } from "../components/PublicCollectionHero";
 import { Seo } from "../components/Seo";
 import { Container } from "../components/ui/Container";
-import { PublicPageEditButton } from "../components/admin/PublicPageEditButton";
 import { NoticeInlineEditor } from "../components/notice/NoticeInlineEditor";
 import { NOTICE_FILTER_TABS, getNoticeTabValue } from "../src/config/publicMegaMenu";
 import { getCollectionHeroVisual } from "../src/content/publicVisualsContent";
@@ -13,6 +12,7 @@ import {
   addNoticePost,
   createEmptyNoticeAuthoringInput,
   getNextNoticeDisplayOrder,
+  getNoticeDetailPath,
   type NoticeAuthoringInput,
 } from "../src/api/noticeApi";
 import { getPublicNoticesData, invalidatePublicDataCache, type PublicNoticeSummary } from "../src/api/publicDataApi";
@@ -83,7 +83,8 @@ export const NoticeGallery: React.FC = () => {
   const requestedTab = searchParams.get("tab") || DEFAULT_TAB;
   const activeTab = NOTICE_FILTER_TABS.some((tab) => tab.value === requestedTab) ? requestedTab : DEFAULT_TAB;
   const keyword = searchParams.get("q") || "";
-  const deferredKeyword = useDeferredValue(keyword);
+  const [keywordInput, setKeywordInput] = useState(keyword);
+  const deferredKeyword = useDeferredValue(keywordInput);
   const canInlineEdit = !authLoading && !!user && !!userProfile && isAdmin;
   const heroContent = getCollectionHeroVisual(publicVisuals, "notice", activeTab as "news" | "resources");
 
@@ -92,6 +93,10 @@ export const NoticeGallery: React.FC = () => {
       createEditorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [isCreating]);
+
+  useEffect(() => {
+    setKeywordInput(keyword);
+  }, [keyword]);
 
   useEffect(() => {
     const loadPosts = async () => {
@@ -146,6 +151,17 @@ export const NoticeGallery: React.FC = () => {
     setSearchParams(nextParams);
   };
 
+  useEffect(() => {
+    const normalizedCurrentKeyword = keyword.trim();
+    const normalizedDeferredKeyword = deferredKeyword.trim();
+
+    if (normalizedCurrentKeyword === normalizedDeferredKeyword) {
+      return;
+    }
+
+    updateSearchParams(activeTab, deferredKeyword);
+  }, [activeTab, deferredKeyword, keyword]);
+
   const openCreateEditor = () => {
     setCreateDraft(createEmptyNoticeAuthoringInput());
     setIsCreating(true);
@@ -169,7 +185,7 @@ export const NoticeGallery: React.FC = () => {
       const refreshed = await getPublicNoticesData();
       setPosts(refreshed.posts);
       closeCreateEditor();
-      navigate(`/notice/${created.id}`);
+      navigate(getNoticeDetailPath(created.id));
     } catch (error) {
       console.error("Failed to create notice post:", error);
       const message = formatErrorMessage(error);
@@ -203,7 +219,7 @@ export const NoticeGallery: React.FC = () => {
                 "@type": "ListItem",
                 position: index + 1,
                 name: item.title,
-                url: toAbsoluteUrl(`/notice/${item.id}`),
+                url: toAbsoluteUrl(getNoticeDetailPath(item.id)),
               })),
             },
           },
@@ -228,7 +244,6 @@ export const NoticeGallery: React.FC = () => {
                 <Plus size={16} />
                 새 글 등록
               </button>
-              <PublicPageEditButton to="/admin/public-visuals" label="상단 배너 관리" />
             </div>
           ) : null
         }
@@ -258,8 +273,8 @@ export const NoticeGallery: React.FC = () => {
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8d98a8]"
                 />
                 <input
-                  value={keyword}
-                  onChange={(event) => updateSearchParams(activeTab, event.target.value)}
+                  value={keywordInput}
+                  onChange={(event) => setKeywordInput(event.target.value)}
                   placeholder="검색어를 입력하세요"
                   className="h-9 w-[260px] border border-[#cfd5de] bg-white pl-9 pr-4 text-[14px] text-[#172132] outline-none transition placeholder:text-[#adb5bd] focus:border-[#001e45] focus:w-[320px]"
                   style={{ transition: "width 0.2s ease, border-color 0.2s" }}
@@ -285,7 +300,7 @@ export const NoticeGallery: React.FC = () => {
                     {pagedNotices.map((item) => (
                       <Link
                         key={item.id}
-                        to={`/notice/${item.id}`}
+                        to={getNoticeDetailPath(item.id)}
                         className="group block px-5 py-5 transition hover:bg-[#f8fafc] md:px-8"
                       >
                         <div className="flex flex-col gap-4 md:grid md:grid-cols-[140px_minmax(0,1fr)_140px_140px] md:items-center md:gap-6">

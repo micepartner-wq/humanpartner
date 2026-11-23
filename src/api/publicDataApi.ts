@@ -10,7 +10,7 @@ import { normalizeCompanyPageContent, type CompanyPageContent } from '../content
 import { normalizePublicVisualsContent, type PublicVisualsContent } from '../content/publicVisualsContent';
 
 const PUBLIC_DATA_TTL_MS = 10 * 60 * 1000;
-const HOME_PUBLIC_DATA_TTL_MS = 60 * 1000;
+const HOME_PUBLIC_DATA_TTL_MS = 5 * 60 * 1000;
 const PUBLIC_API_BASE = '/api/public';
 const PUBLIC_DATA_INVALIDATED_EVENT = 'hp:public-data-invalidated';
 const PUBLIC_DATA_INVALIDATED_STORAGE_KEY = 'hp:public-data-invalidated-at';
@@ -172,6 +172,10 @@ const sortProductSummaries = (items: Product[]) =>
   });
 
 const fetchPublicEndpoint = async <T>(path: string): Promise<T> => {
+  if (import.meta.env && import.meta.env.DEV) {
+    throw new Error(`Bypassing public API endpoint ${path} in dev mode`);
+  }
+
   const response = await fetch(`${PUBLIC_API_BASE}${path}`, {
     method: 'GET',
     credentials: 'same-origin',
@@ -297,8 +301,8 @@ export const getPublicHomeData = () =>
   getCachedResource<PublicHomeData>({
     key: PUBLIC_CACHE_KEYS.home,
     ttlMs: HOME_PUBLIC_DATA_TTL_MS,
-    staleWhileRevalidate: false,
-    persistToSession: false,
+    staleWhileRevalidate: true,
+    persistToSession: true,
     fetcher: async () => {
       try {
         const data = await fetchPublicEndpoint<Partial<PublicHomeData>>('/home');
@@ -471,6 +475,7 @@ export const subscribePublicDataInvalidation = (listener: () => void) => {
 
   const handleStorage = (event: StorageEvent) => {
     if (event.key === PUBLIC_DATA_INVALIDATED_STORAGE_KEY) {
+      invalidateAllCachedResources();
       listener();
     }
   };

@@ -1,4 +1,4 @@
-﻿import {
+import {
   useCallback,
   useEffect,
   useRef,
@@ -18,8 +18,9 @@ import {
   List,
   Loader2,
   Underline,
+  Paperclip,
 } from 'lucide-react';
-import { uploadImage } from '../../src/api/storageApi';
+import { uploadImage, uploadFile } from '../../src/api/storageApi';
 
 interface RichTextEditorProps {
   value: string;
@@ -427,6 +428,32 @@ export const RichTextEditor = ({
     input.click();
   };
 
+  const handleFileUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,application/pdf';
+    input.multiple = true;
+    input.onchange = async (event) => {
+      const files = Array.from((event.target as HTMLInputElement).files || []);
+      if (files.length === 0) return;
+
+      setUploading(true);
+      try {
+        focusEditor();
+        for (const file of files) {
+          const url = await uploadFile(file, uploadFolder === 'editor' ? 'attachments' : uploadFolder);
+          exec('insertHTML', `&nbsp;<a href="${url}" target="_blank" class="text-[#001e45] underline font-bold" data-filename="${file.name}">📎 ${file.name}</a>&nbsp;`);
+        }
+      } catch (error) {
+        console.error('Failed to upload file:', error);
+        alert('파일 업로드에 실패했습니다.');
+      } finally {
+        setUploading(false);
+      }
+    };
+    input.click();
+  };
+
   const handleColorInput = (event: ChangeEvent<HTMLInputElement>) => {
     applyTextColor(event.target.value);
   };
@@ -616,7 +643,7 @@ export const RichTextEditor = ({
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex items-center gap-3">
-              <span className="min-w-[40px] text-[11px] font-bold text-slate-600">이미지</span>
+              <span className="min-w-[50px] text-[11px] font-bold text-slate-600">파일/이미지</span>
               <div className="flex flex-1 flex-wrap items-center gap-2">
                 <input
                   type="text"
@@ -641,7 +668,20 @@ export const RichTextEditor = ({
                     </>
                   )}
                 </button>
-                <span className="text-[11px] font-medium text-slate-400">폴더에서 끌어다 놓아도 업로드됩니다.</span>
+                <button type="button" onMouseDown={keepSelection} onClick={handleFileUpload} disabled={uploading} className={plainButtonClassName}>
+                  {uploading ? (
+                    <>
+                      <Loader2 size={14} className="mr-1 animate-spin" />
+                      업로드 중
+                    </>
+                  ) : (
+                    <>
+                      <Paperclip size={14} className="mr-1" />
+                      파일 업로드
+                    </>
+                  )}
+                </button>
+                <span className="text-[11px] font-medium text-slate-400">이미지는 폴더에서 끌어다 놓아도 업로드됩니다.</span>
               </div>
             </div>
           </div>
@@ -668,8 +708,11 @@ export const RichTextEditor = ({
               <Link2 size={16} />
             </button>
           )}
-          <button type="button" onMouseDown={keepSelection} onClick={handleImageUpload} disabled={uploading} className={defaultButtonClassName}>
+          <button type="button" onMouseDown={keepSelection} onClick={handleImageUpload} disabled={uploading} className={defaultButtonClassName} title="이미지 삽입">
             {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImageIcon size={16} />}
+          </button>
+          <button type="button" onMouseDown={keepSelection} onClick={handleFileUpload} disabled={uploading} className={defaultButtonClassName} title="파일 첨부">
+            {uploading ? <Loader2 size={16} className="animate-spin" /> : <Paperclip size={16} />}
           </button>
           <button type="button" onMouseDown={keepSelection} onClick={() => exec('removeFormat')} className={defaultButtonClassName}>
             <Eraser size={16} />

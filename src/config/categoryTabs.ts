@@ -11,8 +11,12 @@ const CATEGORY_TAB_IMAGE_MAP: Record<string, string> = {
   '사무가구': 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
   'IT장비': 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
   '사무기기': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80',
-  '가전제품': 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80',
+  '가전제품': 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
   '행사용품': 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=800&q=80',
+};
+
+const CATEGORY_TAB_FORCED_IMAGE_MAP: Partial<Record<string, string>> = {
+  '가전제품': 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
 };
 
 const CATEGORY_TAB_DESCRIPTION_MAP: Record<string, string> = {
@@ -48,6 +52,10 @@ const findParentNavItem = (name: string | undefined, navItems: NavMenuItem[] = [
 };
 
 export const getCategoryTabImage = (name?: string, navItems: NavMenuItem[] = []) => {
+  if (name && CATEGORY_TAB_FORCED_IMAGE_MAP[name]) {
+    return CATEGORY_TAB_FORCED_IMAGE_MAP[name]!;
+  }
+
   const matched = findParentNavItem(name, navItems);
   if (matched?.image_url?.trim()) return matched.image_url.trim();
   if (!name) return DEFAULT_CATEGORY_IMAGE;

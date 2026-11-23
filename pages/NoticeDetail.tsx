@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Download, Loader2, Trash2 } from "lucide-react";
 import { FileIcon, defaultStyles } from "react-file-icon";
@@ -18,9 +18,11 @@ import {
 import {
   buildNoticeAuthoringInputFromPost,
   deleteNoticePost,
+  getNoticeDetailPath,
   NoticePost,
   stripNoticeHtml,
   updateNoticePost,
+  incrementNoticeDownloadCount,
 } from "../src/api/noticeApi";
 import { getPublicNoticeDetailData, invalidatePublicDataCache, type PublicNoticeSummary } from "../src/api/publicDataApi";
 import { NOTICE_FILTER_TABS, getNoticeTabValue } from "../src/config/publicMegaMenu";
@@ -64,22 +66,58 @@ const parseHtmlAttachments = (html?: string): { name: string; url: string }[] =>
   if (!match) return [];
   const linkRegex = /<a[^>]+href="([^"]+)"[^>]*>([^<]+)<\/a>/g;
   const results: { name: string; url: string }[] = [];
+  const decodeHtmlValue = (value: string) =>
+    value
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, "\"")
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
   let m;
   while ((m = linkRegex.exec(match[1])) !== null) {
-    results.push({ url: m[1], name: m[2] });
+    results.push({ url: decodeHtmlValue(m[1]), name: decodeHtmlValue(m[2]) });
   }
   return results;
 };
 
+const normalizeAttachmentUrl = (value: string, name?: string) => {
+  const url = value
+    .trim()
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#39;/g, "'");
+    
+  if (!name) return url;
+  
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('supabase.co')) {
+      parsed.searchParams.set('download', name);
+      return parsed.toString();
+    }
+  } catch {
+    // Ignore invalid URLs
+  }
+  return url;
+};
+
 export const NoticeDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const noticeId = useMemo(() => {
+    if (!id) return "";
+    try {
+      return decodeURIComponent(id);
+    } catch {
+      return id;
+    }
+  }, [id]);
   const navigate = useNavigate();
   const { user, userProfile, isAdmin, loading: authLoading } = useAuth();
   const prerenderData = usePrerenderData();
   const publicVisuals = usePublicVisuals();
 
   const preloadedDetail = prerenderData?.noticeDetail;
-  const hasPreloadedDetail = !!(id && preloadedDetail?.post?.id === id);
+  const hasPreloadedDetail = !!(noticeId && preloadedDetail?.post?.id === noticeId);
   const [post, setPost] = useState<NoticePost | null>(hasPreloadedDetail ? preloadedDetail?.post || null : null);
   const [previousNotice, setPreviousNotice] = useState<PublicNoticeSummary | null>(
     hasPreloadedDetail ? preloadedDetail?.previousNotice || null : null,
@@ -96,7 +134,7 @@ export const NoticeDetail: React.FC = () => {
   const heroContent = getCollectionHeroVisual(publicVisuals, "notice", activeTab as "news" | "resources");
 
   useEffect(() => {
-    if (!id) {
+    if (!noticeId) {
       setLoading(false);
       return;
     }
@@ -108,13 +146,18 @@ export const NoticeDetail: React.FC = () => {
       setLoading(false);
       setIsEditing(false);
       setEditDraft(null);
-      return;
     }
 
+    let cancelled = false;
+
     const loadNotice = async () => {
-      setLoading(true);
+      if (!hasPreloadedDetail) {
+        setLoading(true);
+      }
+
       try {
-        const detail = await getPublicNoticeDetailData(id);
+        const detail = await getPublicNoticeDetailData(noticeId);
+        if (cancelled) return;
         setPost(detail.post);
         setPreviousNotice(detail.previousNotice);
         setNextNotice(detail.nextNotice);
@@ -122,16 +165,23 @@ export const NoticeDetail: React.FC = () => {
         setEditDraft(null);
       } catch (error) {
         console.error("Failed to load notice detail:", error);
+        if (cancelled) return;
         setPost(null);
         setPreviousNotice(null);
         setNextNotice(null);
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     void loadNotice();
-  }, [hasPreloadedDetail, id, preloadedDetail]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasPreloadedDetail, noticeId, preloadedDetail]);
 
   const pageDescription =
     normalizeMetaText(post?.excerpt || (post ? stripNoticeHtml(post.contentHtml) : "")) || TEXT.pageDescriptionFallback;
@@ -229,12 +279,12 @@ export const NoticeDetail: React.FC = () => {
         title={buildSeoTitle(TEXT.pageTitleSuffix, post.title)}
         description={pageDescription}
         type="article"
-        canonicalPath={`/notice/${post.id}`}
+        canonicalPath={getNoticeDetailPath(post.id)}
         structuredData={[
           buildBreadcrumbStructuredData([
             { name: "홈", path: "/" },
             { name: "정보센터", path: "/notice" },
-            { name: post.title, path: `/notice/${post.id}` },
+            { name: post.title, path: getNoticeDetailPath(post.id) },
           ]),
           {
             "@context": "https://schema.org",
@@ -243,7 +293,7 @@ export const NoticeDetail: React.FC = () => {
             description: pageDescription,
             datePublished: post.publishedAt,
             dateModified: post.updated_at || post.created_at || post.publishedAt,
-            mainEntityOfPage: toAbsoluteUrl(`/notice/${post.id}`),
+            mainEntityOfPage: toAbsoluteUrl(getNoticeDetailPath(post.id)),
             publisher: {
               "@type": "Organization",
               name: SITE_NAME,
@@ -325,6 +375,7 @@ export const NoticeDetail: React.FC = () => {
                   <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-[#8b96a5]">첨부파일 ({displayAttachments.length})</p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {displayAttachments.map((attachment, index) => {
+                      const resolvedUrl = normalizeAttachmentUrl(attachment.url, attachment.name);
                       const ext = attachment.name.split('.').pop()?.toLowerCase() || '';
                       const isPdf = ext === 'pdf';
                       const isDoc = ['doc','docx','hwp','hwpx'].includes(ext);
@@ -352,10 +403,12 @@ export const NoticeDetail: React.FC = () => {
                       return (
                         <a
                           key={`${attachment.url}-${index}`}
-                          href={attachment.url}
+                          href={resolvedUrl}
                           target="_blank"
                           rel="noreferrer"
-                          download
+                          onClick={() => {
+                            if (post.id) void incrementNoticeDownloadCount(post.id, post.downloadCount);
+                          }}
                           className="group flex items-center gap-4 rounded-xl border border-[#d8dce3] bg-white px-5 py-4 transition hover:border-[#001e45] hover:shadow-sm active:scale-[0.98]"
                         >
                           <div className="h-12 w-10 shrink-0">
@@ -387,7 +440,7 @@ export const NoticeDetail: React.FC = () => {
               <div className="flex items-center justify-between gap-4 border-b border-[#e3e7ee] px-4 py-4">
                 {previousNotice ? (
                   <Link
-                    to={`/notice/${previousNotice.id}`}
+                    to={getNoticeDetailPath(previousNotice.id)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#516172] transition hover:text-[#001e45]"
                   >
                     <ChevronLeft size={18} />
@@ -409,7 +462,7 @@ export const NoticeDetail: React.FC = () => {
 
                 {nextNotice ? (
                   <Link
-                    to={`/notice/${nextNotice.id}`}
+                    to={getNoticeDetailPath(nextNotice.id)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#516172] transition hover:text-[#001e45]"
                   >
                     <span>{TEXT.nextPost}</span>

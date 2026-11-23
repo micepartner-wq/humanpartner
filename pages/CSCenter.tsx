@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PublicPageEditButton } from '../components/admin/PublicPageEditButton';
 import { PublicCollectionHero } from '../components/PublicCollectionHero';
 import { Container } from '../components/ui/Container';
 import { Phone, MessageCircle, ChevronDown, Loader2 } from 'lucide-react';
@@ -117,7 +116,6 @@ export const CSCenter: React.FC = () => {
                         navigate(selectedTab.to);
                     }
                 }}
-                topRightAction={<PublicPageEditButton to="/admin/public-visuals" label="상단 배너 수정" />}
             />
 
             <Container size="layout">

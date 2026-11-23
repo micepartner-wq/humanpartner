@@ -50,9 +50,18 @@
     animation: marquee-left var(--duration, 40s) linear infinite;
   }
 
+  .animate-marquee-right {
+    animation: marquee-right var(--duration, 40s) linear infinite;
+  }
+
   @keyframes marquee-left {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
+  }
+
+  @keyframes marquee-right {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
   }
 
   .text-display { @apply text-[40px] md:text-[72px] font-medium leading-[1.1] tracking-tight; }
@@ -60,6 +69,36 @@
   .text-h2 { @apply text-[22px] md:text-[30px] font-medium leading-[1.3] tracking-tight; }
   .text-body { @apply text-[16px] md:text-[18px] font-regular leading-relaxed; }
   .text-caption { @apply text-[12px] md:text-[14px] font-regular text-ink-muted; }
+}
+
+/* 스크롤 등장 효과 (src/utils/reveal.ts, components/ui/Reveal.tsx) */
+.reveal {
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-hidden.reveal-fade-up { opacity: 0; transform: translateY(32px); }
+.reveal-hidden.reveal-fade-right { opacity: 0; transform: translateX(-32px); }
+.reveal-hidden.reveal-zoom-in { opacity: 0; transform: scale(0.92); }
+/* 상단 배너 문구: 로드 직후 순서대로 올라오며 등장 */
+@keyframes hero-intro {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-intro {
+  animation: hero-intro 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-intro-delay {
+  animation-delay: 0.18s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro {
+    animation: none;
+  }
+  .reveal,
+  .reveal-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Custom styles for components */

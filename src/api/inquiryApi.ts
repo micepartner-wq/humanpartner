@@ -31,6 +31,7 @@ export interface QuoteInquiryPayload {
     phone: string;
     email: string;
     neededProducts: string[];
+    referralSources?: string[];
     rentalStart?: string;
     rentalEnd?: string;
     quantity?: string;

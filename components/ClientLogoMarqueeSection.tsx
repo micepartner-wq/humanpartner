@@ -9,6 +9,7 @@ interface LogoItem {
 
 interface MarqueeRowProps {
   logos: LogoItem[];
+  direction?: "left" | "right";
 }
 
 const logoFrameClass =
@@ -28,6 +29,19 @@ const fallbackLogos: LogoItem[] = [
   { name: "BIFAN" },
 ];
 
+const dedupeLogos = (items: LogoItem[]) => {
+  const seen = new Set<string>();
+
+  return items.filter((item) => {
+    const key = item.id || item.name;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+};
+
 const ensureMinimumRowLength = (items: LogoItem[], minimum: number) => {
   if (items.length === 0) return items;
 
@@ -39,16 +53,28 @@ const ensureMinimumRowLength = (items: LogoItem[], minimum: number) => {
   return repeated;
 };
 
-const MarqueeRow: React.FC<MarqueeRowProps> = ({ logos }) => {
+const splitLogosIntoRows = (items: LogoItem[]) => {
+  const firstRow = items.filter((_, index) => index % 2 === 0);
+  const secondRow = items.filter((_, index) => index % 2 === 1);
+
+  return {
+    firstRow: ensureMinimumRowLength(firstRow, 4),
+    secondRow: ensureMinimumRowLength(secondRow, 4),
+  };
+};
+
+const MarqueeRow: React.FC<MarqueeRowProps> = ({ logos, direction = "left" }) => {
   // Triple the logos to ensure enough width for continuous animation
   const repeated = [...logos, ...logos, ...logos];
   // Calculate duration based on single logo set length (one logos array is roughly what moves in duration)
   const animationDuration = `${Math.max(20, logos.length * 4)}s`;
+  const animationClass =
+    direction === "right" ? "animate-marquee-right" : "animate-marquee-left";
 
   return (
     <div className="w-full overflow-hidden">
       <div
-        className="animate-marquee-left flex w-max items-center gap-6 py-4 will-change-transform md:gap-10 md:py-5"
+        className={`${animationClass} flex w-max items-center gap-6 py-4 will-change-transform md:gap-10 md:py-5`}
         style={{ "--duration": animationDuration } as React.CSSProperties}
       >
         {repeated.map((item, index) => (
@@ -97,12 +123,14 @@ export const ClientLogoMarqueeSection: React.FC = () => {
 
     loadLogos();
   }, []);
-  const marqueeLogos = ensureMinimumRowLength(logos.length > 0 ? logos : fallbackLogos, 6);
+  const uniqueLogos = dedupeLogos(logos.length > 0 ? logos : fallbackLogos);
+  const { firstRow, secondRow } = splitLogosIntoRows(uniqueLogos);
 
   return (
     <section className="bg-white py-8 md:py-16">
-      <div className="w-full overflow-x-hidden">
-        <MarqueeRow logos={marqueeLogos} />
+      <div className="w-full space-y-1 overflow-x-hidden md:space-y-2">
+        <MarqueeRow logos={firstRow} direction="left" />
+        {secondRow.length > 0 ? <MarqueeRow logos={secondRow} direction="right" /> : null}
       </div>
     </section>
   );

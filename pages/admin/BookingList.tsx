@@ -615,6 +615,7 @@ export const BookingList: React.FC = () => {
                                                             {quote ? (
                                                                 <div className="space-y-3 text-sm text-slate-700">
                                                                     <p>필요 제품: {getProductSummary(quote)}</p>
+                                                                    <p>유입경로: {quote.referralSources?.join(', ') || '-'}</p>
                                                                     <p>예상 수량: {quote.quantity || '-'}</p>
                                                                     <p>예산: {quote.budget || '-'}</p>
                                                                     <p>설치 장소: {quote.location || '-'}</p>

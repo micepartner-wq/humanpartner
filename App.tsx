@@ -3,6 +3,9 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Loader2 } from 'lucide-react';
 import { Header } from './components/Layout/Header';
 import { Footer } from './components/Layout/Footer';
+import { ErrorBoundary } from 'react-error-boundary';
+import { GlobalErrorFallback } from './components/ui/GlobalErrorFallback';
+import { FloatingQuoteButton } from './components/FloatingQuoteButton';
 import { MainPage } from './pages/MainPage';
 import { ProductListPage } from './pages/ProductListPage';
 import { ProductDetailPage } from './pages/ProductDetail';
@@ -17,6 +20,7 @@ import { NotFound } from './pages/NotFound';
 import { InstallationCasesGallery } from './pages/InstallationCasesGallery';
 import { InstallationCaseDetail } from './pages/InstallationCaseDetail';
 import { QuoteRequestPage } from './pages/QuoteRequestPage';
+import { EventServicePage } from './pages/EventServicePage';
 import { NoticeGallery } from './pages/NoticeGallery';
 import { NoticeDetail } from './pages/NoticeDetail';
 import { PrerenderDataProvider, type PrerenderData } from './src/prerender/context';
@@ -38,9 +42,7 @@ const InquiryManager = lazy(() => import('./pages/admin/InquiryManager').then((m
 const InstallationCasesManager = lazy(() =>
   import('./pages/admin/InstallationCasesManager').then((module) => ({ default: module.InstallationCasesManager })),
 );
-const MainReviewCardsManager = lazy(() =>
-  import('./pages/admin/MainReviewCardsManager').then((module) => ({ default: module.MainReviewCardsManager })),
-);
+
 const PublicVisualsManager = lazy(() =>
   import('./pages/admin/PublicVisualsManager').then((module) => ({ default: module.PublicVisualsManager })),
 );
@@ -49,7 +51,11 @@ const CompanyContentManager = lazy(() =>
 );
 const NoticeManager = lazy(() => import('./pages/admin/NoticeManager').then((module) => ({ default: module.NoticeManager })));
 
-const AdminChunkFallback = () => (
+const EventContentManager = lazy(() =>
+  import('./pages/admin/EventContentManager').then((module) => ({ default: module.EventContentManager })),
+);
+
+const AdminChunkFallback =() => (
   <div className="flex min-h-[40vh] items-center justify-center bg-white">
     <Loader2 className="animate-spin text-[#001e45]" size={36} />
   </div>
@@ -108,12 +114,12 @@ export function AppContent() {
           <Route path="bookings" element={<AdminChunkBoundary><BookingList /></AdminChunkBoundary>} />
           <Route path="users" element={<AdminChunkBoundary><UserManager /></AdminChunkBoundary>} />
           <Route path="cases" element={<AdminChunkBoundary><InstallationCasesManager /></AdminChunkBoundary>} />
-          <Route path="main-reviews" element={<AdminChunkBoundary><MainReviewCardsManager /></AdminChunkBoundary>} />
           <Route path="public-visuals" element={<AdminChunkBoundary><PublicVisualsManager /></AdminChunkBoundary>} />
           <Route path="faqs" element={<AdminChunkBoundary><FAQManager /></AdminChunkBoundary>} />
           <Route path="inquiries" element={<AdminChunkBoundary><InquiryManager /></AdminChunkBoundary>} />
           <Route path="company" element={<AdminChunkBoundary><CompanyContentManager /></AdminChunkBoundary>} />
-          <Route path="notices" element={<AdminChunkBoundary><NoticeManager /></AdminChunkBoundary>} />
+          <Route path="events" element={<AdminChunkBoundary><EventContentManager /></AdminChunkBoundary>} />
+          <Route path="notices"element={<AdminChunkBoundary><NoticeManager /></AdminChunkBoundary>} />
         </Route>
 
         {/* Admin Login - Separate Route */}
@@ -142,6 +148,7 @@ export function AppContent() {
                 <Route path="/company/business" element={<CompanyIntro />} />
                 <Route path="/company/vision" element={<CompanyIntro />} />
                 <Route path="/company/location" element={<CompanyIntro />} />
+                <Route path="/events" element={<EventServicePage />} />
                 <Route path="/quote-request" element={<QuoteRequestPage />} />
                 <Route path="/notice" element={<NoticeGallery />} />
                 <Route path="/notice/:id" element={<NoticeDetail />} />
@@ -152,6 +159,7 @@ export function AppContent() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <Footer />
+              <FloatingQuoteButton />
             </div>
           }
         />
@@ -163,11 +171,13 @@ export function AppContent() {
 function App() {
   return (
     <AppProviders>
-      <BrowserRouter>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </BrowserRouter>
+      <ErrorBoundary FallbackComponent={GlobalErrorFallback} onReset={() => window.location.reload()}>
+        <BrowserRouter>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </BrowserRouter>
+      </ErrorBoundary>
     </AppProviders>
   );
 }

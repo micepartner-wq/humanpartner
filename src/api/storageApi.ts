@@ -377,8 +377,9 @@ export const uploadFile = async (
     folder: string = 'attachments',
 ): Promise<string> => {
     const timestamp = Date.now();
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9가-힣.-]/g, '_');
-    const filePath = `${folder}/${timestamp}_${cleanFileName}`;
+    const extension = file.name.split('.').pop() || 'bin';
+    const randomId = Math.random().toString(36).substring(2, 10);
+    const filePath = `${folder}/${timestamp}_${randomId}.${extension}`;
     const errors: string[] = [];
 
     for (const bucket of uniqueBuckets) {

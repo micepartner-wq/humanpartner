@@ -12,6 +12,8 @@ import { ClientLogoMarqueeSection } from "../components/ClientLogoMarqueeSection
 import { PopupManager } from "../components/Layout/PopupManager";
 import { buildLocalBusinessStructuredData, buildOrganizationStructuredData, buildSeoTitle, buildWebsiteStructuredData } from "../src/utils/seo";
 
+import { RentalPlatformBannerSection } from "../components/RentalPlatformBannerSection";
+
 export const MainPage: React.FC = () => {
   return (
     <main className="bg-white text-black">
@@ -30,6 +32,8 @@ export const MainPage: React.FC = () => {
       <CompanyIntroSection />
 
       <RentalProcessSection />
+
+      <RentalPlatformBannerSection />
 
       <MainCategoryTabs />
 
