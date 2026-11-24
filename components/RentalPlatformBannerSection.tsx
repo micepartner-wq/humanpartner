@@ -55,15 +55,21 @@ export const RentalPlatformBannerSection: React.FC = () => {
             href={withUtm(sitePlatforms.event.url, 'event')}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative flex min-h-[320px] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#FF5B60] to-[#c93a4a] md:min-h-[420px]"
+            className="group relative flex min-h-[320px] w-full overflow-hidden rounded-2xl md:min-h-[420px]"
           >
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 transition-transform duration-1000 group-hover:scale-125" />
-            <div className="absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-black/10" />
+            <img
+              src="/miceday-partner.jpg"
+              alt="행사어때 행사·전시·팝업 렌탈 플랫폼"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-[#001e45]/85 mix-blend-multiply" />
+            <div className="absolute inset-0 bg-black/5" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#001e45] via-transparent to-transparent opacity-80" />
             <div className="relative z-10 flex w-full flex-col justify-end p-7 text-white md:p-10">
-              <span className="text-xs font-semibold tracking-[0.2em] text-white/80">EVENT &amp; EXHIBITION RENTAL</span>
+              <span className="text-xs font-semibold tracking-[0.2em] text-white/70">EVENT &amp; EXHIBITION RENTAL</span>
               <h3 className="mt-2 text-3xl font-bold md:text-4xl">{sitePlatforms.event.name}</h3>
-              <p className="mt-2 text-sm text-white/90 md:text-base">{sitePlatforms.event.tagline}</p>
-              <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2 text-sm font-medium backdrop-blur-sm transition-all group-hover:bg-white/25">
+              <p className="mt-2 text-sm text-white/80 md:text-base">{sitePlatforms.event.tagline}</p>
+              <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-2 text-sm font-medium backdrop-blur-sm transition-all group-hover:bg-white/15">
                 바로가기
                 <ExternalLink size={16} />
               </span>
