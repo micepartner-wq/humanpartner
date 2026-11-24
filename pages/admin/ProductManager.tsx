@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     Plus,
     Pencil,
@@ -192,9 +192,13 @@ export const ProductManager = () => {
     const [useAdditional, setUseAdditional] = useState(false);
     const [isExternalLinkSupported, setIsExternalLinkSupported] = useState(true);
 
-    const parentMenuItems = menuItems
-        .filter((item) => !normalizeCategory(item.category))
-        .sort((a, b) => a.display_order - b.display_order);
+    // 매 렌더마다 새 배열이 만들어지면 아래 useEffect가 무한 반복되므로 메모이제이션한다.
+    const parentMenuItems = useMemo(
+        () => menuItems
+            .filter((item) => !normalizeCategory(item.category))
+            .sort((a, b) => a.display_order - b.display_order),
+        [menuItems],
+    );
 
     const getChildMenuItems = (parentName: string) => menuItems
         .filter((item) => normalizeCategory(item.category) === parentName)
