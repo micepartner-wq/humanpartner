@@ -353,19 +353,7 @@ export const InstallationCaseDetail: React.FC = () => {
               )}
             </header>
 
-            {post.image_url && (
-              <div className="mt-8">
-                <ResponsiveImage
-                  src={post.image_url}
-                  alt={post.title}
-                  kind="detail"
-                  priority
-                  sizes="(min-width: 1024px) 1080px, 100vw"
-                  className="h-auto max-h-[760px] w-full object-cover"
-                />
-              </div>
-            )}
-
+            {/* 대표 이미지(image_url)는 목록 썸네일·SEO용이며, 상세 본문 상단에는 따로 표시하지 않는다. */}
             <div className="mt-10 space-y-8 md:mt-12">
               {parsedContent.usesBlocks ? (
                 parsedContent.blocks.map((block) => {

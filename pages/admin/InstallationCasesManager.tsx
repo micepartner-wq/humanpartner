@@ -803,7 +803,9 @@ export const InstallationCasesManager: React.FC = () => {
               <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="block text-sm font-medium text-slate-700">대표 이미지</label>
+                    <label className="block text-sm font-medium text-slate-700">
+                      대표 이미지 <span className="text-xs font-normal text-slate-400">(목록 썸네일에만 표시됩니다)</span>
+                    </label>
                     <button
                       type="button"
                       onClick={() => coverInputRef.current?.click()}
