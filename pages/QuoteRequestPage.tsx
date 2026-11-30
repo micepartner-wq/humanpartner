@@ -125,6 +125,16 @@ const toLocalDateInputValue = (date: Date | null) => {
 
 const RequiredDot = () => <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-500/85 align-middle" aria-hidden="true" />;
 
+// 숫자만 최대 11자리까지 받아 010-1234-5678 형태로 맞춘다.
+const formatPhoneNumber = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+};
+
+const PHONE_FORMAT_ERROR = "연락처는 숫자 11자리로 입력해 주세요. (예: 010-1234-5678)";
+
 export const QuoteRequestPage: React.FC = () => {
   const { user, userProfile } = useAuth();
   const preloadedNavItems = usePrerenderData()?.bootstrap?.navItems;
@@ -145,7 +155,7 @@ export const QuoteRequestPage: React.FC = () => {
       ...prev,
       companyName: prev.companyName || userProfile?.company_name || "",
       contactName: prev.contactName || userProfile?.name || "",
-      phone: prev.phone || userProfile?.phone || "",
+      phone: prev.phone || formatPhoneNumber(userProfile?.phone || ""),
       email: prev.email || userProfile?.email || user?.email || "",
     }));
   }, [user?.email, userProfile?.company_name, userProfile?.email, userProfile?.name, userProfile?.phone]);
@@ -285,6 +295,11 @@ export const QuoteRequestPage: React.FC = () => {
       !formData.location?.trim()
     ) {
       setErrorMessage(TEXT.requiredError);
+      return;
+    }
+
+    if (formData.phone.replace(/\D/g, "").length !== 11) {
+      setErrorMessage(PHONE_FORMAT_ERROR);
       return;
     }
 
@@ -494,8 +509,10 @@ export const QuoteRequestPage: React.FC = () => {
                 </span>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
                   value={formData.phone}
-                  onChange={(event) => setFormData((prev) => ({ ...prev, phone: event.target.value }))}
+                  onChange={(event) => setFormData((prev) => ({ ...prev, phone: formatPhoneNumber(event.target.value) }))}
                   placeholder={TEXT.phonePlaceholder}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition focus:border-[#001e45] focus:ring-4 focus:ring-[#001e45]/10"
                 />
