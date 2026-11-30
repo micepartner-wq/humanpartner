@@ -86,7 +86,7 @@ const getMailtoLink = (email?: string) => {
         return "-";
     }
 
-    return `<a href="mailto:${encodeURI(normalized)}" style="color:#1d4ed8; text-decoration:none; font-weight:600;">${escapeHtml(normalized)}</a>`;
+    return `<a href="mailto:${encodeURI(normalized)}" style="color:#1d4ed8; text-decoration:none; font-weight:600; font-size:16px;">${escapeHtml(normalized)}</a>`;
 };
 
 const getTelLink = (phone?: string) => {
@@ -95,15 +95,15 @@ const getTelLink = (phone?: string) => {
         return "-";
     }
 
-    return `<a href="tel:${escapeHtml(normalized)}" style="color:#0f172a; text-decoration:none; font-weight:600;">${escapeHtml(normalized)}</a>`;
+    return `<a href="tel:${escapeHtml(normalized)}" style="color:#0f172a; text-decoration:none; font-weight:600; font-size:16px;">${escapeHtml(normalized)}</a>`;
 };
 
 const createDetailRow = (label: string, value: string, borderless = false) => `
     <tr>
-        <td valign="top" style="width:104px; padding:11px 12px 11px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#6b7280; font-size:12px; line-height:1.6;">
+        <td valign="top" style="width:124px; padding:13px 12px 13px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#6b7280; font-size:14px; line-height:1.6;">
             ${label}
         </td>
-        <td valign="top" style="padding:11px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#111827; font-size:14px; line-height:1.6; font-weight:600;">
+        <td valign="top" style="padding:13px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#111827; font-size:16px; line-height:1.6; font-weight:600;">
             ${value}
         </td>
     </tr>`;
@@ -153,21 +153,21 @@ const getQuoteInquiryEmailHtml = (
             ? payload.neededProducts
                   .map(
                       (item) => `
-                        <span style="display:inline-block; margin:0 6px 6px 0; padding:3px 10px; border-radius:6px; background:#f3f4f6; color:#374151; font-size:12px; font-weight:600; border:1px solid #e5e7eb;">
+                        <span style="display:inline-block; margin:0 6px 6px 0; padding:4px 12px; border-radius:6px; background:#f3f4f6; color:#374151; font-size:14px; font-weight:600; border:1px solid #e5e7eb;">
                             ${escapeHtml(item)}
                         </span>
                     `,
                   )
                   .join("")
             : `
-                <span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#f9fafb; color:#9ca3af; font-size:12px; font-weight:600; border:1px solid #e5e7eb;">
+                <span style="display:inline-block; padding:4px 12px; border-radius:6px; background:#f9fafb; color:#9ca3af; font-size:14px; font-weight:600; border:1px solid #e5e7eb;">
                     선택된 품목 없음
                 </span>
             `;
 
     const sectionTitle = (title: string) => `
         <tr>
-            <td style="padding:26px 32px 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; color:#001e45;">
+            <td style="padding:28px 32px 8px; font-size:14px; font-weight:700; letter-spacing:0.06em; color:#001e45;">
                 ${title}
             </td>
         </tr>
@@ -177,28 +177,28 @@ const getQuoteInquiryEmailHtml = (
         <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">
             휴먼파트너 견적문의가 접수되었습니다. 업체명 ${escapeHtml(payload.companyName)}, 담당자 ${escapeHtml(payload.contactName)}.
         </div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f3f4f6; margin:0; padding:28px 0; font-family:'Apple SD Gothic Neo','Malgun Gothic','Pretendard',Arial,sans-serif; -webkit-text-size-adjust:100%;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f3f4f6; margin:0; padding:28px 0; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif; -webkit-text-size-adjust:100%;">
             <tr>
                 <td align="center" style="padding:0 12px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:640px; background:#ffffff; border:1px solid #e5e7eb; border-top:3px solid #001e45; border-radius:10px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:640px; background:#ffffff; border:1px solid #e5e7eb; border-top:6px solid #001e45; border-radius:10px;">
                         <tr>
                             <td style="padding:26px 32px 22px;">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                     <tr>
-                                        <td style="font-size:13px; font-weight:800; letter-spacing:0.14em; color:#001e45;">
+                                        <td style="font-size:14px; font-weight:800; letter-spacing:0.14em; color:#001e45;">
                                             HUMAN PARTNER
                                         </td>
                                         <td align="right">
-                                            <span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; ${statusTone}">
+                                            <span style="display:inline-block; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; ${statusTone}">
                                                 ${statusLabel}
                                             </span>
                                         </td>
                                     </tr>
                                 </table>
-                                <h1 style="margin:18px 0 6px; font-size:22px; line-height:1.3; color:#111827; font-weight:800; letter-spacing:-0.02em;">
+                                <h1 style="margin:20px 0 8px; font-size:26px; line-height:1.3; color:#111827; font-weight:800; letter-spacing:-0.02em;">
                                     견적 문의 접수
                                 </h1>
-                                <p style="margin:0; font-size:13px; line-height:1.7; color:#6b7280;">
+                                <p style="margin:0; font-size:15px; line-height:1.7; color:#6b7280;">
                                     ${summaryMessage}
                                 </p>
                             </td>
@@ -235,7 +235,7 @@ const getQuoteInquiryEmailHtml = (
                         ${sectionTitle("요청 내용")}
                         <tr>
                             <td style="padding:0 32px;">
-                                <div style="padding:14px 16px; border-left:3px solid #001e45; background:#f9fafb; color:#374151; font-size:14px; line-height:1.8;">
+                                <div style="padding:16px 18px; border-left:4px solid #001e45; background:#f9fafb; color:#374151; font-size:16px; line-height:1.8;">
                                     ${getMultilineDisplayValue(payload.notes)}
                                 </div>
                             </td>
@@ -246,7 +246,7 @@ const getQuoteInquiryEmailHtml = (
                                 ? `
                                     <tr>
                                         <td style="padding:26px 32px 0;">
-                                            <a href="${replyLink}" style="display:inline-block; padding:12px 20px; border-radius:8px; background:#001e45; color:#ffffff; text-decoration:none; font-size:13px; font-weight:700;">
+                                            <a href="${replyLink}" style="display:inline-block; padding:14px 24px; border-radius:8px; background:#001e45; color:#ffffff; text-decoration:none; font-size:15px; font-weight:700;">
                                                 문의자에게 회신하기
                                             </a>
                                         </td>
@@ -257,7 +257,7 @@ const getQuoteInquiryEmailHtml = (
 
                         <tr>
                             <td style="padding:26px 32px 28px;">
-                                <div style="border-top:1px solid #eef0f3; padding-top:14px; font-size:11px; line-height:1.7; color:#9ca3af;">
+                                <div style="border-top:1px solid #eef0f3; padding-top:14px; font-size:12px; line-height:1.7; color:#9ca3af;">
                                     문의자 계정 · ${escapeHtml(requester?.userName || payload.contactName || "-")} (${escapeHtml(requester?.userId || "guest")}) · ${escapeHtml(requesterEmail || "-")}
                                 </div>
                             </td>
