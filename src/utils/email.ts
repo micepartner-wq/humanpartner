@@ -180,12 +180,12 @@ const getQuoteInquiryEmailHtml = (
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f3f4f6; margin:0; padding:28px 0; font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif; -webkit-text-size-adjust:100%;">
             <tr>
                 <td align="center" style="padding:0 12px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:640px; background:#ffffff; border:1px solid #e5e7eb; border-top:6px solid #001e45; border-radius:10px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:640px; background:#ffffff; border:1px solid #e5e7eb; border-radius:10px; overflow:hidden;">
                         <tr>
-                            <td style="padding:26px 32px 22px;">
+                            <td style="padding:28px 32px 26px; background:#001e45;">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                     <tr>
-                                        <td style="font-size:14px; font-weight:800; letter-spacing:0.14em; color:#001e45;">
+                                        <td style="font-size:14px; font-weight:800; letter-spacing:0.14em; color:#ffffff;">
                                             HUMAN PARTNER
                                         </td>
                                         <td align="right">
@@ -195,16 +195,14 @@ const getQuoteInquiryEmailHtml = (
                                         </td>
                                     </tr>
                                 </table>
-                                <h1 style="margin:20px 0 8px; font-size:26px; line-height:1.3; color:#111827; font-weight:800; letter-spacing:-0.02em;">
+                                <h1 style="margin:20px 0 8px; font-size:26px; line-height:1.3; color:#ffffff; font-weight:800; letter-spacing:-0.02em;">
                                     견적 문의 접수
                                 </h1>
-                                <p style="margin:0; font-size:15px; line-height:1.7; color:#6b7280;">
+                                <p style="margin:0; font-size:15px; line-height:1.7; color:#cbd5e1;">
                                     ${summaryMessage}
                                 </p>
                             </td>
                         </tr>
-
-                        <tr><td style="padding:0 32px;"><div style="border-top:1px solid #eef0f3; line-height:0; font-size:0;">&nbsp;</div></td></tr>
 
                         ${sectionTitle("신청자 정보")}
                         <tr>
@@ -271,6 +269,13 @@ const getQuoteInquiryEmailHtml = (
     return htmlContent;
 };
 
+// 메일 제목: 담당자명 / 업체명
+const getQuoteInquirySubject = (payload: QuoteInquiryPayload) => {
+    const contactName = (payload.contactName || "").trim();
+    const companyName = (payload.companyName || "").trim();
+    const label = [contactName, companyName].filter(Boolean).join(" / ");
+    return `[휴먼파트너 견적문의] ${label}`.trim();
+};
 export const sendQuoteInquiryNotificationEmail = async (
     payload: QuoteInquiryPayload,
     recipients: string[],
@@ -296,7 +301,7 @@ export const sendQuoteInquiryNotificationEmail = async (
 
     return sendSiteEmailRequest({
         to: targetRecipients,
-        subject: `[휴먼파트너 견적문의] ${payload.companyName}`,
+        subject: getQuoteInquirySubject(payload),
         html: getQuoteInquiryEmailHtml(payload, requester, options?.variant || "standard"),
         replyTo: requester?.userEmail || payload.email,
     });
