@@ -100,20 +100,13 @@ const getTelLink = (phone?: string) => {
 
 const createDetailRow = (label: string, value: string, borderless = false) => `
     <tr>
-        <td style="padding:14px 0; ${borderless ? "" : "border-bottom:1px solid #e2e8f0;"}">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                    <td valign="top" style="width:130px; padding-right:16px; color:#64748b; font-size:13px; font-weight:700; letter-spacing:0.02em;">
-                        ${label}
-                    </td>
-                    <td valign="top" style="color:#0f172a; font-size:15px; line-height:1.7; font-weight:600;">
-                        ${value}
-                    </td>
-                </tr>
-            </table>
+        <td valign="top" style="width:104px; padding:11px 12px 11px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#6b7280; font-size:12px; line-height:1.6;">
+            ${label}
         </td>
-    </tr>
-`;
+        <td valign="top" style="padding:11px 0; ${borderless ? "" : "border-bottom:1px solid #eef0f3;"} color:#111827; font-size:14px; line-height:1.6; font-weight:600;">
+            ${value}
+        </td>
+    </tr>`;
 
 export const sendQuoteInquiryFallbackEmail = async (
     payload: QuoteInquiryPayload,
@@ -145,8 +138,8 @@ const getQuoteInquiryEmailHtml = (
     const statusLabel = variant === "fallback" ? "Fallback 접수" : "정상 접수";
     const statusTone =
         variant === "fallback"
-            ? "background:#fff1e6; color:#c2410c; border:1px solid #fdba74;"
-            : "background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd;";
+            ? "background:#fff7ed; color:#c2410c; border:1px solid #fed7aa;"
+            : "background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;";
     const summaryMessage =
         variant === "fallback"
             ? "온라인 문의가 메일 fallback 경로로 접수되었습니다. DB 저장 상태도 함께 확인해 주세요."
@@ -160,174 +153,113 @@ const getQuoteInquiryEmailHtml = (
             ? payload.neededProducts
                   .map(
                       (item) => `
-                        <span style="display:inline-block; margin:0 8px 8px 0; padding:10px 14px; border-radius:999px; background:#eef4ff; color:#153e75; font-size:13px; font-weight:700; border:1px solid #c7d7fe;">
+                        <span style="display:inline-block; margin:0 6px 6px 0; padding:3px 10px; border-radius:6px; background:#f3f4f6; color:#374151; font-size:12px; font-weight:600; border:1px solid #e5e7eb;">
                             ${escapeHtml(item)}
                         </span>
                     `,
                   )
                   .join("")
             : `
-                <span style="display:inline-block; padding:10px 14px; border-radius:999px; background:#f8fafc; color:#64748b; font-size:13px; font-weight:700; border:1px solid #e2e8f0;">
+                <span style="display:inline-block; padding:3px 10px; border-radius:6px; background:#f9fafb; color:#9ca3af; font-size:12px; font-weight:600; border:1px solid #e5e7eb;">
                     선택된 품목 없음
                 </span>
             `;
+
+    const sectionTitle = (title: string) => `
+        <tr>
+            <td style="padding:26px 32px 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; color:#001e45;">
+                ${title}
+            </td>
+        </tr>
+    `;
 
     const htmlContent = `
         <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">
             휴먼파트너 견적문의가 접수되었습니다. 업체명 ${escapeHtml(payload.companyName)}, 담당자 ${escapeHtml(payload.contactName)}.
         </div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#eef2f7; margin:0; padding:24px 0; font-family:Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f3f4f6; margin:0; padding:28px 0; font-family:'Apple SD Gothic Neo','Malgun Gothic','Pretendard',Arial,sans-serif; -webkit-text-size-adjust:100%;">
             <tr>
-                <td align="center" style="padding:0 16px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:720px; background:#ffffff; border-radius:24px; overflow:hidden; border:1px solid #dbe4f0;">
+                <td align="center" style="padding:0 12px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:640px; background:#ffffff; border:1px solid #e5e7eb; border-top:3px solid #001e45; border-radius:10px;">
                         <tr>
-                            <td style="padding:0;">
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#0f2747;">
-                                    <tr>
-                                        <td style="padding:32px 36px 28px;">
-                                            <div style="font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#93c5fd; font-weight:700; margin-bottom:14px;">
-                                                Human Partner
-                                            </div>
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                                                <tr>
-                                                    <td valign="top">
-                                                        <h1 style="margin:0; font-size:30px; line-height:1.25; color:#ffffff; font-weight:800;">
-                                                            견적 문의가 접수되었습니다
-                                                        </h1>
-                                                        <p style="margin:14px 0 0; font-size:15px; line-height:1.8; color:#d8e4f5;">
-                                                            ${summaryMessage}
-                                                        </p>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;">
-                                                <tr>
-                                                    <td style="padding:8px 14px; border-radius:999px; font-size:12px; font-weight:800; ${statusTone}">
-                                                        ${statusLabel}
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
-
+                            <td style="padding:26px 32px 22px;">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                     <tr>
-                                        <td style="padding:28px 36px 0;">
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f8fbff; border:1px solid #d7e3f2; border-radius:20px;">
-                                                <tr>
-                                                    <td style="padding:24px 24px 8px;">
-                                                        <div style="font-size:13px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#1d4ed8; margin-bottom:12px;">
-                                                            Quick Summary
-                                                        </div>
-                                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                                                            ${createDetailRow("업체명", getDisplayValue(payload.companyName))}
-                                                            ${createDetailRow("담당자명", getDisplayValue(payload.contactName))}
-                                                            ${createDetailRow("유입경로", getDisplayValue(payload.referralSources?.join(', ')))}
-                                                            ${createDetailRow("이메일", getMailtoLink(payload.email))}
-                                                            ${createDetailRow(
-                                                                "렌탈 기간",
-                                                                `${getDisplayValue(payload.rentalStart)} ~ ${getDisplayValue(payload.rentalEnd)}`,
-                                                                true,
-                                                            )}
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                        <td style="font-size:13px; font-weight:800; letter-spacing:0.14em; color:#001e45;">
+                                            HUMAN PARTNER
                                         </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="padding:24px 36px 0;">
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#ffffff; border:1px solid #e2e8f0; border-radius:20px;">
-                                                <tr>
-                                                    <td style="padding:24px 24px 16px;">
-                                                        <div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">
-                                                            필요 품목
-                                                        </div>
-                                                        <div style="font-size:14px; color:#64748b; line-height:1.7; margin-bottom:16px;">
-                                                            고객이 선택한 렌탈 품목입니다.
-                                                        </div>
-                                                        <div>
-                                                            ${productBadges}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="padding:24px 36px 0;">
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#ffffff; border:1px solid #e2e8f0; border-radius:20px;">
-                                                <tr>
-                                                    <td style="padding:24px 24px 8px;">
-                                                        <div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:16px;">
-                                                            상세 정보
-                                                        </div>
-                                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                                                            ${createDetailRow("연락처", getTelLink(payload.phone))}
-                                                            ${createDetailRow("예상 수량", getDisplayValue(payload.quantity))}
-                                                            ${createDetailRow("예산 범위", getDisplayValue(payload.budget))}
-                                                            ${createDetailRow("설치 / 회수 장소", getDisplayValue(payload.location), true)}
-                                                        </table>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="padding:24px 36px 0;">
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#ffffff; border:1px solid #e2e8f0; border-radius:20px;">
-                                                <tr>
-                                                    <td style="padding:24px;">
-                                                        <div style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:12px;">
-                                                            요청 내용
-                                                        </div>
-                                                        <div style="padding:18px 18px; border-radius:16px; background:#f8fafc; border:1px solid #e2e8f0; color:#334155; font-size:15px; line-height:1.8;">
-                                                            ${getMultilineDisplayValue(payload.notes)}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td style="padding:24px 36px 36px;">
-                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; background:#f8fafc; border:1px solid #dbe5ef; border-radius:20px;">
-                                                <tr>
-                                                    <td style="padding:24px;">
-                                                        <div style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:14px;">
-                                                            문의자 정보
-                                                        </div>
-                                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                                                            ${createDetailRow("Requester UID", getDisplayValue(requester?.userId || "guest"))}
-                                                            ${createDetailRow("Requester Name", getDisplayValue(requester?.userName || payload.contactName))}
-                                                            ${createDetailRow("Requester Email", getMailtoLink(requesterEmail), true)}
-                                                        </table>
-                                                        ${
-                                                            replyLink
-                                                                ? `
-                                                                    <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;">
-                                                                        <tr>
-                                                                            <td>
-                                                                                <a href="${replyLink}" style="display:inline-block; padding:13px 18px; border-radius:12px; background:#1d4ed8; color:#ffffff; text-decoration:none; font-size:14px; font-weight:800;">
-                                                                                    문의자에게 바로 회신하기
-                                                                                </a>
-                                                                            </td>
-                                                                        </tr>
-                                                                    </table>
-                                                                `
-                                                                : ""
-                                                        }
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                        <td align="right">
+                                            <span style="display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; ${statusTone}">
+                                                ${statusLabel}
+                                            </span>
                                         </td>
                                     </tr>
                                 </table>
+                                <h1 style="margin:18px 0 6px; font-size:22px; line-height:1.3; color:#111827; font-weight:800; letter-spacing:-0.02em;">
+                                    견적 문의 접수
+                                </h1>
+                                <p style="margin:0; font-size:13px; line-height:1.7; color:#6b7280;">
+                                    ${summaryMessage}
+                                </p>
+                            </td>
+                        </tr>
+
+                        <tr><td style="padding:0 32px;"><div style="border-top:1px solid #eef0f3; line-height:0; font-size:0;">&nbsp;</div></td></tr>
+
+                        ${sectionTitle("신청자 정보")}
+                        <tr>
+                            <td style="padding:0 32px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                    ${createDetailRow("업체명", getDisplayValue(payload.companyName))}
+                                    ${createDetailRow("담당자", getDisplayValue(payload.contactName))}
+                                    ${createDetailRow("연락처", getTelLink(payload.phone))}
+                                    ${createDetailRow("이메일", getMailtoLink(payload.email))}
+                                    ${createDetailRow("유입경로", getDisplayValue(payload.referralSources?.join(", ")), true)}
+                                </table>
+                            </td>
+                        </tr>
+
+                        ${sectionTitle("렌탈 요청")}
+                        <tr>
+                            <td style="padding:0 32px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                    ${createDetailRow("필요 품목", productBadges)}
+                                    ${createDetailRow("렌탈 기간", `${getDisplayValue(payload.rentalStart)} ~ ${getDisplayValue(payload.rentalEnd)}`)}
+                                    ${createDetailRow("예상 수량", getDisplayValue(payload.quantity))}
+                                    ${createDetailRow("예산 범위", getDisplayValue(payload.budget))}
+                                    ${createDetailRow("설치 / 회수 장소", getDisplayValue(payload.location), true)}
+                                </table>
+                            </td>
+                        </tr>
+
+                        ${sectionTitle("요청 내용")}
+                        <tr>
+                            <td style="padding:0 32px;">
+                                <div style="padding:14px 16px; border-left:3px solid #001e45; background:#f9fafb; color:#374151; font-size:14px; line-height:1.8;">
+                                    ${getMultilineDisplayValue(payload.notes)}
+                                </div>
+                            </td>
+                        </tr>
+
+                        ${
+                            replyLink
+                                ? `
+                                    <tr>
+                                        <td style="padding:26px 32px 0;">
+                                            <a href="${replyLink}" style="display:inline-block; padding:12px 20px; border-radius:8px; background:#001e45; color:#ffffff; text-decoration:none; font-size:13px; font-weight:700;">
+                                                문의자에게 회신하기
+                                            </a>
+                                        </td>
+                                    </tr>
+                                `
+                                : ""
+                        }
+
+                        <tr>
+                            <td style="padding:26px 32px 28px;">
+                                <div style="border-top:1px solid #eef0f3; padding-top:14px; font-size:11px; line-height:1.7; color:#9ca3af;">
+                                    문의자 계정 · ${escapeHtml(requester?.userName || payload.contactName || "-")} (${escapeHtml(requester?.userId || "guest")}) · ${escapeHtml(requesterEmail || "-")}
+                                </div>
                             </td>
                         </tr>
                     </table>
@@ -364,7 +296,7 @@ export const sendQuoteInquiryNotificationEmail = async (
 
     return sendSiteEmailRequest({
         to: targetRecipients,
-        subject: `[휴먼파트너 견적문의] ${payload.companyName} / ${payload.contactName}`,
+        subject: `[휴먼파트너 견적문의] ${payload.companyName}`,
         html: getQuoteInquiryEmailHtml(payload, requester, options?.variant || "standard"),
         replyTo: requester?.userEmail || payload.email,
     });
