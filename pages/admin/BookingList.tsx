@@ -525,8 +525,8 @@ export const BookingList: React.FC = () => {
                         <thead className="border-b border-slate-200 bg-slate-50">
                             <tr>
                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">업체명</th>
-                                <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">담당자</th>
-                                <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">연락처</th>
+                                <th className="whitespace-nowrap px-5 py-3 text-left text-xs font-bold text-slate-500">담당자</th>
+                                <th className="whitespace-nowrap px-5 py-3 text-left text-xs font-bold text-slate-500">연락처</th>
                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">필요 제품</th>
                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">희망 기간</th>
                                 <th className="px-4 py-3 text-left text-xs font-bold text-slate-500">접수일</th>
@@ -561,9 +561,9 @@ export const BookingList: React.FC = () => {
                                             <td className="px-4 py-4 text-sm font-semibold text-slate-800">
                                                 {quote?.companyName || item.company_name || '-'}
                                             </td>
-                                            <td className="px-4 py-4 text-sm text-slate-700">{contactName}</td>
-                                            <td className="px-4 py-4 text-sm text-slate-600">{phone}</td>
-                                            <td className="px-4 py-4 text-sm text-slate-600">{getProductSummary(quote)}</td>
+                                            <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">{contactName}</td>
+                                            <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">{phone}</td>
+                                            <td className="max-w-[160px] break-keep px-4 py-4 text-sm text-slate-600">{getProductSummary(quote)}</td>
                                             <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
                                                 {getPeriodLines(quote).map((line) => (
                                                     <div key={line}>{line}</div>
