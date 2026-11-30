@@ -49,6 +49,22 @@ const formatDateTime = (dateStr?: string) => {
     return `${yyyy}.${mm}.${dd} ${hh}:${mi}`;
 };
 
+// 표에서는 칸 너비와 상관없이 항상 같은 위치에서 줄바꿈되도록 날짜/시간, 시작/종료를 나눠서 보여준다.
+const splitDateTime = (dateStr?: string | null) => {
+    const full = formatDateTime(dateStr);
+    if (full === '-') return { date: '-', time: '' };
+    const [date, time = ''] = full.split(' ');
+    return { date, time };
+};
+
+const getPeriodLines = (quote: QuoteInquiryPayload | null) => {
+    if (!quote) return ['-'];
+    if (quote.rentalStart && quote.rentalEnd) return [quote.rentalStart, `~ ${quote.rentalEnd}`];
+    if (quote.rentalStart) return [`${quote.rentalStart} 시작`];
+    if (quote.rentalEnd) return [`${quote.rentalEnd} 종료`];
+    return ['-'];
+};
+
 const getProductSummary = (quote: QuoteInquiryPayload | null) => {
     if (!quote || quote.neededProducts.length === 0) return '-';
     return quote.neededProducts.join(', ');
@@ -548,17 +564,24 @@ export const BookingList: React.FC = () => {
                                             <td className="px-4 py-4 text-sm text-slate-700">{contactName}</td>
                                             <td className="px-4 py-4 text-sm text-slate-600">{phone}</td>
                                             <td className="px-4 py-4 text-sm text-slate-600">{getProductSummary(quote)}</td>
-                                            <td className="px-4 py-4 text-sm text-slate-600">{getPeriodSummary(quote)}</td>
-                                            <td className="px-4 py-4 text-sm text-slate-500">{formatDateTime(item.created_at)}</td>
-                                            <td className="px-4 py-4 text-center">
+                                            <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">
+                                                {getPeriodLines(quote).map((line) => (
+                                                    <div key={line}>{line}</div>
+                                                ))}
+                                            </td>
+                                            <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-500">
+                                                <div>{splitDateTime(item.created_at).date}</div>
+                                                <div className="text-xs text-slate-400">{splitDateTime(item.created_at).time}</div>
+                                            </td>
+                                            <td className="whitespace-nowrap px-4 py-4 text-center">
                                                 {status === 'answered' ? (
-                                                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-600">
-                                                        <CheckCircle2 size={13} />
+                                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-600">
+                                                        <CheckCircle2 size={13} className="shrink-0" />
                                                         답변완료
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600">
-                                                        <Clock3 size={13} />
+                                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600">
+                                                        <Clock3 size={13} className="shrink-0" />
                                                         답변대기
                                                     </span>
                                                 )}
