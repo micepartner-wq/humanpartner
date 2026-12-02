@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Menu, X } from "lucide-react";
 import { Container } from "../ui/Container";
 import { ResponsiveImage } from "../ui/ResponsiveImage";
-import { siteBrand } from "../../src/config/siteBrand";
+import { siteBrand, sitePlatforms } from "../../src/config/siteBrand";
 import { buildCategoryTabItems, FALLBACK_CATEGORY_TAB_ITEMS, type CategoryTabItem } from "../../src/config/categoryTabs";
 import {
   buildPublicMegaMenuItems,
@@ -20,6 +20,9 @@ import {
   type PublicVisualsContent,
 } from "../../src/content/publicVisualsContent";
 import { usePrerenderData } from "../../src/prerender/context";
+
+const RENTAL_SITE_LINK_LABEL = `${sitePlatforms.rental.name} 바로가기`;
+const RENTAL_SITE_LINK_URL = `${sitePlatforms.rental.url}?utm_source=humanpartner&utm_medium=header`;
 
 export const Header: React.FC = () => {
   const location = useLocation();
@@ -63,10 +66,11 @@ export const Header: React.FC = () => {
     if (activeMegaMenuItem.megaMenuType === "productCategories") {
       return [
         {
-          label: "전체",
-          to: "/products",
+          label: RENTAL_SITE_LINK_LABEL,
+          to: RENTAL_SITE_LINK_URL,
           imageUrl: defaultProductHero.imageUrl,
           description: defaultProductHero.description,
+          external: true,
         },
         ...productMegaMenuItems.map((item) => ({
           label: item.name,
@@ -85,10 +89,11 @@ export const Header: React.FC = () => {
     if (megaMenuType === "productCategories") {
       return [
         {
-          label: "전체",
-          to: "/products",
+          label: RENTAL_SITE_LINK_LABEL,
+          to: RENTAL_SITE_LINK_URL,
           imageUrl: defaultProductHero.imageUrl,
           description: defaultProductHero.description,
+          external: true,
         },
         ...productMegaMenuItems.map((item) => ({
           label: item.name,
@@ -103,7 +108,10 @@ export const Header: React.FC = () => {
 
   const getMobileSubMenuItems = (item: PublicNavItem) => {
     const subMenuItems = getSubMenuItems(item.megaMenuType);
-    const hasDirectEntry = subMenuItems.some((subItem) => subItem.to === item.path);
+    // 외부 사이트 링크가 첫 항목인 메뉴에는 "전체" 항목을 따로 덧붙이지 않는다.
+    const hasDirectEntry = subMenuItems.some(
+      (subItem) => subItem.to === item.path || ("external" in subItem && Boolean(subItem.external)),
+    );
 
     if (hasDirectEntry || !item.megaMenuType) {
       return subMenuItems;
@@ -382,14 +390,32 @@ export const Header: React.FC = () => {
                     <div className="flex flex-col space-y-6">
                       {megaMenuItems.map((item, index) => {
                         const isCurrent = activeMegaMenuIndex === index;
+                        const itemClassName = `text-[17px] transition-colors ${
+                          isCurrent ? "font-medium text-[#001E45]" : "text-slate-500 hover:text-slate-900"
+                        }`;
+
+                        if (item.external) {
+                          return (
+                            <a
+                              key={item.label}
+                              href={item.to}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onMouseEnter={() => setActiveMegaMenuIndex(index)}
+                              className={`inline-flex items-center gap-1.5 ${itemClassName}`}
+                            >
+                              {item.label}
+                              <ExternalLink size={15} aria-hidden="true" />
+                            </a>
+                          );
+                        }
+
                         return (
                           <Link
                             key={item.label}
                             to={item.to}
                             onMouseEnter={() => setActiveMegaMenuIndex(index)}
-                            className={`text-[17px] transition-colors ${
-                              isCurrent ? "font-medium text-[#001E45]" : "text-slate-500 hover:text-slate-900"
-                            }`}
+                            className={itemClassName}
                           >
                             {item.label}
                           </Link>
@@ -486,16 +512,30 @@ export const Header: React.FC = () => {
                       
                       {isExpanded && subMenuItems.length > 0 && (
                         <div className="bg-slate-50/50 rounded-xl mb-4 py-2">
-                          {subMenuItems.map((subItem: any) => (
-                            <Link
-                              key={subItem.label}
-                              to={subItem.to}
-                              onClick={closeMobileMenu}
-                              className="block px-6 py-3 text-[15px] text-slate-600 hover:text-[#001E45]"
-                            >
-                              {subItem.label}
-                            </Link>
-                          ))}
+                          {subMenuItems.map((subItem: any) =>
+                            subItem.external ? (
+                              <a
+                                key={subItem.label}
+                                href={subItem.to}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={closeMobileMenu}
+                                className="flex items-center gap-1.5 px-6 py-3 text-[15px] font-medium text-[#001E45]"
+                              >
+                                {subItem.label}
+                                <ExternalLink size={14} aria-hidden="true" />
+                              </a>
+                            ) : (
+                              <Link
+                                key={subItem.label}
+                                to={subItem.to}
+                                onClick={closeMobileMenu}
+                                className="block px-6 py-3 text-[15px] text-slate-600 hover:text-[#001E45]"
+                              >
+                                {subItem.label}
+                              </Link>
+                            ),
+                          )}
                         </div>
                       )}
                     </div>

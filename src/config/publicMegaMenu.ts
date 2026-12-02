@@ -6,6 +6,8 @@ export interface MegaMenuLinkItem {
   to: string;
   imageUrl: string;
   description: string;
+  /** 외부 사이트 링크. 새 창으로 연다. */
+  external?: boolean;
 }
 
 export interface FilterTabItem {

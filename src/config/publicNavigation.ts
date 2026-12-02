@@ -11,7 +11,7 @@ export interface PublicNavItem {
 
 export const PUBLIC_NAV_ITEMS: PublicNavItem[] = [
   { label: '회사 소개', path: '/company', icon: 'building2', megaMenuType: 'company' },
-  { label: '렌탈 품목', path: '/products', icon: 'boxes', megaMenuType: 'productCategories' },
+  { label: '렌탈어때', path: '/products', icon: 'boxes', megaMenuType: 'productCategories' },
   { label: '행사어때', path: '/events', icon: 'partyPopper' },
   { label: '설치 사례', path: '/cases', icon: 'layoutGrid', megaMenuType: 'cases' },
   { label: '정보센터', path: '/notice', icon: 'bell', megaMenuType: 'notice' },
