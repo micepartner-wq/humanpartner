@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Container } from '../components/ui/Container';
 import { ResponsiveImage } from '../components/ui/ResponsiveImage';
 import { Loader2 } from 'lucide-react';
@@ -38,6 +38,8 @@ export const ProductListPage: React.FC = () => {
     const [childToParentMap, setChildToParentMap] = useState<Record<string, string>>({});
     const [parentCategories, setParentCategories] = useState<string[]>([]);
     const [currentGroup, setCurrentGroup] = useState<string | null>(null);
+    // 최신 데이터를 다시 불러올 때, 사용자가 이미 고른 카테고리는 유지한다.
+    const hasUserSelectedRef = useRef(false);
 
     const applyProductData = useCallback((productData: Product[], navItems: NavMenuItem[]) => {
             // Build category maps from nav_menu_items FIRST
@@ -128,6 +130,8 @@ export const ProductListPage: React.FC = () => {
             setParentToChildMap(pMap);
             setChildToParentMap(cMap);
             setParentCategories(topCategories);
+            if (hasUserSelectedRef.current) return;
+
             const defaultParentCategory = topCategories[0] ?? null;
             const defaultDisplayed = defaultParentCategory ? [...(pMap[defaultParentCategory] || [])] : [];
 
@@ -166,43 +170,42 @@ export const ProductListPage: React.FC = () => {
             setDisplayedCategories(Array.from(new Set(targetDisplayed.filter(Boolean))));
     }, [urlCategory]);
 
-    const fetchProducts = useCallback(async () => {
-        if (!preloadedList) {
+    // 배포 시점에 저장된 목록을 먼저 보여주고, 항상 최신 목록을 다시 불러온다.
+    useEffect(() => {
+        let cancelled = false;
+        hasUserSelectedRef.current = false;
+
+        if (preloadedList) {
+            applyProductData(preloadedList.products, preloadedList.navItems);
+        } else {
             setLoading(true);
         }
-        try {
-            let productData = preloadedList?.products;
-            let navItems = preloadedList?.navItems;
-            let bootstrapVisuals = publicVisuals;
 
-            if (!productData || !navItems || !bootstrapVisuals) {
-                const [publicData, bootstrapData] = await Promise.all([
-                    !productData || !navItems ? getPublicProductsData() : Promise.resolve(null),
-                    !bootstrapVisuals ? getPublicBootstrapData() : Promise.resolve(null),
-                ]);
+        getPublicProductsData()
+            .then((data) => {
+                if (!cancelled) applyProductData(data.products, data.navItems);
+            })
+            .catch((error) => {
+                console.error("Error getting products: ", error);
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
 
-                if (publicData) {
-                    productData = publicData.products;
-                    navItems = publicData.navItems;
-                }
-
-                if (bootstrapData) {
-                    bootstrapVisuals = bootstrapData.publicVisuals;
-                    setPublicVisuals(bootstrapData.publicVisuals);
-                }
-            }
-
-            applyProductData(productData, navItems);
-        } catch (error) {
-            console.error("Error getting products: ", error);
-        } finally {
-            setLoading(false);
-        }
-    }, [applyProductData, preloadedList, publicVisuals]);
+        return () => {
+            cancelled = true;
+        };
+    }, [applyProductData, preloadedList]);
 
     useEffect(() => {
-        fetchProducts();
-    }, [fetchProducts]);
+        if (preloadedBootstrap?.publicVisuals) return;
+
+        getPublicBootstrapData()
+            .then((data) => setPublicVisuals(data.publicVisuals))
+            .catch((error) => {
+                console.error("Error getting public visuals: ", error);
+            });
+    }, [preloadedBootstrap]);
 
     // Enhanced Filter Logic
     const filteredProducts = products.filter(p => {
@@ -292,6 +295,7 @@ export const ProductListPage: React.FC = () => {
     const [isMainCategoryOpen, setIsMainCategoryOpen] = useState(false);
 
     const handleParentCategorySelect = (category: string | null) => {
+        hasUserSelectedRef.current = true;
         if (!category) {
             setCurrentGroup(null);
             setActiveCategory(ALL_CATEGORY);
@@ -437,7 +441,10 @@ export const ProductListPage: React.FC = () => {
                                 return (
                                     <button
                                         key={`${cat}-${idx}`}
-                                        onClick={() => setActiveCategory(cat)}
+                                        onClick={() => {
+                                            hasUserSelectedRef.current = true;
+                                            setActiveCategory(cat);
+                                        }}
                                         className={`min-h-[44px] rounded-[4px] border px-4 py-2 text-sm font-bold transition-all duration-300 md:min-h-12 md:rounded-[8px] md:px-5 md:py-2.5
                                             ${isActive
                                                 ? 'border-[#001e45] bg-[#001e45] text-white'

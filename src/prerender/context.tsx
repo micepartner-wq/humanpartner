@@ -6,8 +6,6 @@ import {
   primePublicCompanyData,
   primePublicNoticeDetailData,
   primePublicNoticesData,
-  primePublicProductDetailData,
-  primePublicProductsData,
   primePublicSupportData,
   type PublicBootstrapData,
   type PublicCaseDetailPayload,
@@ -64,13 +62,7 @@ export const PrerenderDataProvider = ({
       primePublicBootstrapData(value.bootstrap);
     }
 
-    if (value.productList) {
-      primePublicProductsData(value.productList);
-    }
-
-    if (value.productDetail?.product?.id) {
-      primePublicProductDetailData(value.productDetail.product.id, value.productDetail);
-    }
+    // 상품 데이터는 캐시에 넣지 않는다. 배포 시점의 값이라 화면에서 항상 최신 데이터를 다시 불러온다.
 
     if (value.installationCases) {
       primePublicCasesData(value.installationCases);

@@ -8,6 +8,7 @@ const DEFAULT_PUBLIC_CACHE_CONTROL = "public, max-age=60, s-maxage=600, stale-wh
 const HOME_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const CASES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const NOTICES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
+const PRODUCTS_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const MEMORY_CACHE_TTL_MS = 60 * 1000;
 const responseCache = new Map();
 const NAV_ITEM_SELECT = "id,name,link,category,image_url,description,display_order,is_active,created_at";
@@ -272,13 +273,16 @@ const getCachedPayload = async (key, loader) => {
 const isCasesRoute = (routePath) => routePath === "/cases" || routePath.startsWith("/cases/");
 const isHomeRoute = (routePath) => routePath === "/home";
 const isNoticesRoute = (routePath) => routePath === "/notices" || routePath.startsWith("/notices/");
+const isProductsRoute = (routePath) => routePath === "/products" || routePath.startsWith("/products/");
 const getPublicCacheControl = (routePath) => isHomeRoute(routePath)
     ? HOME_PUBLIC_CACHE_CONTROL
     : isCasesRoute(routePath)
         ? CASES_PUBLIC_CACHE_CONTROL
         : isNoticesRoute(routePath)
             ? NOTICES_PUBLIC_CACHE_CONTROL
-            : DEFAULT_PUBLIC_CACHE_CONTROL;
+            : isProductsRoute(routePath)
+                ? PRODUCTS_PUBLIC_CACHE_CONTROL
+                : DEFAULT_PUBLIC_CACHE_CONTROL;
 const setPublicResponseHeaders = (res, routePath) => {
     res.setHeader("Cache-Control", getPublicCacheControl(routePath));
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -624,7 +628,7 @@ const handlePublicDataRequest = async (req, res) => {
             }
             return nextPayload;
         };
-        const payload = isHomeRoute(routePath) || isCasesRoute(routePath) || isNoticesRoute(routePath)
+        const payload = isHomeRoute(routePath) || isCasesRoute(routePath) || isNoticesRoute(routePath) || isProductsRoute(routePath)
             ? await loadPayload()
             : await getCachedPayload(cacheKey, loadPayload);
         setPublicResponseHeaders(res, routePath);

@@ -64,14 +64,10 @@ export const ProductDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(!hasPreloadedDetail);
   const [error, setError] = useState<string | null>(null);
 
+  // 배포 시점에 저장된 정보를 먼저 보여주고, 항상 최신 정보를 다시 불러온다.
   useEffect(() => {
-    if (hasPreloadedDetail && preloadedDetail) {
-      setProduct(preloadedDetail.product);
-      setRelatedProducts(preloadedDetail.relatedProducts);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+    let cancelled = false;
+    const snapshot = hasPreloadedDetail ? preloadedDetail : undefined;
 
     const load = async () => {
       if (!id) {
@@ -80,31 +76,42 @@ export const ProductDetailPage: React.FC = () => {
         return;
       }
 
-      setLoading(true);
+      if (snapshot) {
+        setProduct(snapshot.product);
+        setRelatedProducts(snapshot.relatedProducts);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
       setError(null);
 
       try {
         const detail = await getPublicProductDetailData(id);
-        const productData = detail.product;
+        if (cancelled) return;
 
-        if (!productData) {
+        if (!detail.product) {
           setError('상품 정보를 찾을 수 없습니다.');
           setProduct(null);
           setRelatedProducts([]);
           return;
         }
 
-        setProduct(productData);
+        setProduct(detail.product);
         setRelatedProducts(detail.relatedProducts);
       } catch (loadError) {
+        if (cancelled) return;
         console.error('Failed to load product detail:', loadError);
-        setError('상품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+        if (!snapshot) setError('상품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     void load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [hasPreloadedDetail, id, preloadedDetail]);
 
   const description = useMemo(() => {

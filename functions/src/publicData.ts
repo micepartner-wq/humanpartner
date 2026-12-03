@@ -7,6 +7,7 @@ const DEFAULT_PUBLIC_CACHE_CONTROL = "public, max-age=60, s-maxage=600, stale-wh
 const HOME_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const CASES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const NOTICES_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
+const PRODUCTS_PUBLIC_CACHE_CONTROL = "no-store, max-age=0";
 const MEMORY_CACHE_TTL_MS = 60 * 1000;
 
 const responseCache = new Map<string, { expiresAt: number; payload: unknown }>();
@@ -367,6 +368,9 @@ const isHomeRoute = (routePath: string) => routePath === "/home";
 const isNoticesRoute = (routePath: string) =>
     routePath === "/notices" || routePath.startsWith("/notices/");
 
+const isProductsRoute = (routePath: string) =>
+    routePath === "/products" || routePath.startsWith("/products/");
+
 const getPublicCacheControl = (routePath: string) =>
     isHomeRoute(routePath)
         ? HOME_PUBLIC_CACHE_CONTROL
@@ -374,7 +378,9 @@ const getPublicCacheControl = (routePath: string) =>
             ? CASES_PUBLIC_CACHE_CONTROL
             : isNoticesRoute(routePath)
                 ? NOTICES_PUBLIC_CACHE_CONTROL
-                : DEFAULT_PUBLIC_CACHE_CONTROL;
+                : isProductsRoute(routePath)
+                    ? PRODUCTS_PUBLIC_CACHE_CONTROL
+                    : DEFAULT_PUBLIC_CACHE_CONTROL;
 
 const setPublicResponseHeaders = (res: {
     setHeader: (name: string, value: string) => void;
@@ -789,7 +795,7 @@ export const handlePublicDataRequest = async (
             return nextPayload;
         };
 
-        const payload = isHomeRoute(routePath) || isCasesRoute(routePath) || isNoticesRoute(routePath)
+        const payload = isHomeRoute(routePath) || isCasesRoute(routePath) || isNoticesRoute(routePath) || isProductsRoute(routePath)
             ? await loadPayload()
             : await getCachedPayload(cacheKey, loadPayload);
 

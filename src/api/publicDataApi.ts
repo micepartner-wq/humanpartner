@@ -10,6 +10,7 @@ import { normalizeCompanyPageContent, type CompanyPageContent } from '../content
 import { normalizePublicVisualsContent, type PublicVisualsContent } from '../content/publicVisualsContent';
 
 const PUBLIC_DATA_TTL_MS = 10 * 60 * 1000;
+const PRODUCT_PUBLIC_DATA_TTL_MS = 60 * 1000;
 const HOME_PUBLIC_DATA_TTL_MS = 5 * 60 * 1000;
 const PUBLIC_API_BASE = '/api/public';
 const PUBLIC_DATA_INVALIDATED_EVENT = 'hp:public-data-invalidated';
@@ -160,6 +161,13 @@ const sortCasesByDisplayOrder = (items: InstallationCase[]) =>
     return bCreatedAt - aCreatedAt;
   });
 
+// 상품은 관리자 등록·수정이 바로 보여야 하므로 짧게, 메모리에만 캐시한다.
+const PRODUCT_CACHE_OPTIONS = {
+  ttlMs: PRODUCT_PUBLIC_DATA_TTL_MS,
+  staleWhileRevalidate: false,
+  persistToSession: false,
+};
+
 const sortProductSummaries = (items: Product[]) =>
   [...items].sort((a, b) => {
     const aOrder = typeof a.display_order === 'number' ? a.display_order : Number.MAX_SAFE_INTEGER;
@@ -196,10 +204,12 @@ const getCachedPublicResource = <T>(
   key: string,
   path: string,
   fallbackFetcher: () => Promise<T>,
+  options: { ttlMs?: number; staleWhileRevalidate?: boolean; persistToSession?: boolean } = {},
 ) =>
   getCachedResource<T>({
     key,
     ttlMs: PUBLIC_DATA_TTL_MS,
+    ...options,
     fetcher: async () => {
       try {
         return await fetchPublicEndpoint<T>(path);
@@ -231,14 +241,6 @@ export const primePublicHomeData = (data: PublicHomeData) => {
     HOME_PUBLIC_DATA_TTL_MS,
     false,
   );
-};
-
-export const primePublicProductsData = (data: PublicProductsData) => {
-  primeCachedResource(PUBLIC_CACHE_KEYS.products, data, PUBLIC_DATA_TTL_MS);
-};
-
-export const primePublicProductDetailData = (id: string, data: PublicProductDetailPayload) => {
-  primeCachedResource(PUBLIC_CACHE_KEYS.product(id), data, PUBLIC_DATA_TTL_MS);
 };
 
 export const primePublicCasesData = (data: PublicCasesData) => {
@@ -344,7 +346,7 @@ export const getPublicProductsData = () =>
       products: sortProductSummaries(products),
       navItems,
     };
-  });
+  }, PRODUCT_CACHE_OPTIONS);
 
 export const getPublicProductDetailData = (id: string) =>
   getCachedPublicResource<PublicProductDetailPayload>(PUBLIC_CACHE_KEYS.product(id), `/products/${id}`, async () => {
@@ -360,7 +362,7 @@ export const getPublicProductDetailData = (id: string) =>
       product,
       relatedProducts,
     };
-  });
+  }, PRODUCT_CACHE_OPTIONS);
 
 export const getPublicCasesData = () =>
   getCachedPublicResource<PublicCasesData>(PUBLIC_CACHE_KEYS.cases, '/cases', async () => {
