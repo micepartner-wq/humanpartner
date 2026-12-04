@@ -1,3 +1,4 @@
+import { BUSINESS_ADDRESS } from '../utils/seo';
 export interface CompanyHeroContent {
   title: string;
   description: string;
@@ -299,13 +300,18 @@ const baseDefaultCompanyPageContent = {
   location: {
     eyebrow: 'LOCATION & CONTACT',
     title: '오시는 길',
-    address: '대전광역시 대덕구 대화로106번길 66 펜타플렉스 705호',
+    address: BUSINESS_ADDRESS,
     phone: '1800-1985',
     hours: '평일 09:00 - 18:00 / 점심 12:00 - 13:00',
     naverMapUrl:
       'https://map.naver.com/p/search/%ED%9C%B4%EB%A8%BC%ED%8C%8C%ED%8A%B8%EB%84%88/place/1420776065?c=15.44,0,0,0,dh&placePath=/home&from=map&fromPanelNum=2&locale=ko&searchText=%ED%9C%B4%EB%A8%BC%ED%8C%8C%ED%8A%B8%EB%84%88',
   },
 } satisfies Omit<CompanyPageContent, 'bodySections'>;
+
+// 저장된 콘텐츠에 이전 사업장 주소(펜타플렉스)가 남아 있으면 현재 주소로 바꿔 보여준다.
+const FORMER_ADDRESS_PATTERN =
+  /대전(?:광역시)?\s*대덕구\s*대화로\s*106번길\s*66(?:\s*펜타플렉스)?(?:\s*[,·]?\s*70[56]호)*/g;
+const replaceFormerAddress = (value: string) => value.replace(FORMER_ADDRESS_PATTERN, BUSINESS_ADDRESS);
 
 const defaultVisionTitle = '건강한 기업, 지속적인 발전, 우수서비스';
 
@@ -481,7 +487,7 @@ export const normalizeCompanyPageContent = (value: unknown): CompanyPageContent 
     location: {
       eyebrow: ensureString(raw.location?.eyebrow, defaultCompanyPageContent.location.eyebrow),
       title: ensureString(raw.location?.title, defaultCompanyPageContent.location.title),
-      address: ensureString(raw.location?.address, defaultCompanyPageContent.location.address),
+      address: replaceFormerAddress(ensureString(raw.location?.address, defaultCompanyPageContent.location.address)),
       phone: ensureString(raw.location?.phone, defaultCompanyPageContent.location.phone),
       hours: ensureString(raw.location?.hours, defaultCompanyPageContent.location.hours),
       naverMapUrl: ensureString(raw.location?.naverMapUrl, defaultCompanyPageContent.location.naverMapUrl),
@@ -496,7 +502,9 @@ export const normalizeCompanyPageContent = (value: unknown): CompanyPageContent 
       overviewHtml: normalizeManagedAssetHtml(ensureString(raw.bodySections?.overviewHtml, fallbackBodySections.overviewHtml)),
       businessHtml: normalizeManagedAssetHtml(ensureString(raw.bodySections?.businessHtml, fallbackBodySections.businessHtml)),
       visionHtml: normalizeManagedAssetHtml(ensureString(raw.bodySections?.visionHtml, fallbackBodySections.visionHtml)),
-      locationHtml: normalizeManagedAssetHtml(ensureString(raw.bodySections?.locationHtml, fallbackBodySections.locationHtml)),
+      locationHtml: replaceFormerAddress(
+        normalizeManagedAssetHtml(ensureString(raw.bodySections?.locationHtml, fallbackBodySections.locationHtml)),
+      ),
     },
   };
 };

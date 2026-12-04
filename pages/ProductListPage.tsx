@@ -259,7 +259,12 @@ export const ProductListPage: React.FC = () => {
     const heroCategory = currentGroup
         || childToParentMap[activeCategory]
         || (activeCategory !== ALL_CATEGORY ? activeCategory : null);
-    const pageHeading = currentGroup || urlTitle || (activeCategory !== ALL_CATEGORY ? activeCategory : '렌탈 품목');
+    const seoCategory = urlCategory?.trim();
+    const pageHeading = !seoCategory
+        ? '렌탈 품목'
+        : seoCategory.includes(',')
+            ? urlTitle || '렌탈 품목'
+            : seoCategory;
     const pageTitle =
         pageHeading === '모든 상품' || pageHeading === '렌탈 품목'
             ? buildSeoTitle('렌탈 품목')

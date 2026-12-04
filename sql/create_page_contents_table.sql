@@ -127,7 +127,7 @@ values (
       "location": {
         "eyebrow": "LOCATION & CONTACT",
         "title": "오시는 길",
-        "address": "대전광역시 대덕구 대화로106번길 66 펜타플렉스 705호",
+        "address": "대전광역시 중구 중촌동 429-25",
         "phone": "1800-1985",
         "hours": "평일 09:00 - 18:00 / 점심 12:00 - 13:00",
         "naverMapUrl": "https://map.naver.com/p/search/%ED%9C%B4%EB%A8%BC%ED%8C%8C%ED%8A%B8%EB%84%88/place/1420776065?c=15.44,0,0,0,dh&placePath=/home&from=map&fromPanelNum=2&locale=ko&searchText=%ED%9C%B4%EB%A8%BC%ED%8C%8C%ED%8A%B8%EB%84%88"

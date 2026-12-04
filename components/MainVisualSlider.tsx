@@ -218,9 +218,9 @@ export const MainVisualSlider: React.FC = () => {
                                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.15)_0%,rgba(0,0,0,0.1)_34%,rgba(0,0,0,0.2)_100%)] pointer-events-none" />
                                 <div className="relative z-10 flex h-full items-center justify-center px-6 text-center">
                                     <div className="max-w-4xl text-white">
-                                        <h1 className="mt-3 md:mt-5 whitespace-pre-wrap break-keep text-[32px] font-medium leading-[1.2] tracking-tight md:text-[4rem] md:leading-[1.1]">
+                                        <h2 className="mt-3 md:mt-5 whitespace-pre-wrap break-keep text-[32px] font-medium leading-[1.2] tracking-tight md:text-[4rem] md:leading-[1.1]">
                                             {slide.title}
-                                        </h1>
+                                        </h2>
                                         <p className="mt-4 md:mt-6 mx-auto max-w-3xl whitespace-pre-wrap break-keep text-[16px] font-medium leading-relaxed text-white/90 md:text-[1.25rem]">
                                             {slide.subtitle}
                                         </p>

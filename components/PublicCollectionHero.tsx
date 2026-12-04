@@ -16,6 +16,8 @@ interface PublicCollectionHeroProps {
   topRightAction?: React.ReactNode;
   /** 제목·설명이 로드 직후 순서대로 올라오며 나타난다 */
   animateIn?: boolean;
+  /** 본문에 h1이 따로 있는 상세 페이지에서는 'p'로 낮춘다 */
+  titleAs?: 'h1' | 'p';
 }
 
 export const PublicCollectionHero: React.FC<PublicCollectionHeroProps> = ({
@@ -27,6 +29,7 @@ export const PublicCollectionHero: React.FC<PublicCollectionHeroProps> = ({
   onSelect,
   topRightAction,
   animateIn = false,
+  titleAs: TitleTag = 'h1',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const activeTabLabel = tabs.find(t => t.value === activeValue)?.label || '선택하기';
@@ -56,9 +59,9 @@ export const PublicCollectionHero: React.FC<PublicCollectionHeroProps> = ({
 
         <div className="pointer-events-none relative z-20 flex h-[280px] items-center justify-center px-6 py-6 text-center md:h-[420px] md:px-10 md:py-20">
           <div className="max-w-3xl">
-            <h1 className={`text-[32px] font-extrabold tracking-tight text-white md:text-[62px] md:leading-[1.1] ${animateIn ? 'hero-intro' : ''}`}>
+            <TitleTag className={`text-[32px] font-extrabold tracking-tight text-white md:text-[62px] md:leading-[1.1] ${animateIn ? 'hero-intro' : ''}`}>
               {title}
-            </h1>
+            </TitleTag>
             <p className={`mt-3 text-[16px] leading-relaxed text-white/95 md:mt-5 md:text-lg md:leading-8 ${animateIn ? 'hero-intro hero-intro-delay' : ''}`}>
               {description}
             </p>

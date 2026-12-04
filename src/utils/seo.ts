@@ -5,10 +5,10 @@ export const DEFAULT_LOCALE = 'ko_KR';
 export const BUSINESS_PHONE = '1800-1985';
 export const BUSINESS_EMAIL = 'hm_solution@naver.com';
 export const BUSINESS_REGISTRATION_NUMBER = '305-30-85537';
-export const BUSINESS_ADDRESS = '대전광역시 대덕구 대화로106번길 66 펜타플렉스 705호';
-export const BUSINESS_CITY = '대전';
+export const BUSINESS_ADDRESS = '대전광역시 중구 중촌동 429-25';
+export const BUSINESS_CITY = '중구';
 export const BUSINESS_REGION = '대전광역시';
-export const BUSINESS_POSTAL_CODE = '34365';
+export const BUSINESS_POSTAL_CODE = '34802';
 
 type RobotsOptions = {
   noindex?: boolean;
@@ -34,7 +34,9 @@ export const normalizeMetaText = (value?: string, maxLength = 160): string | und
   if (!value) return undefined;
 
   const normalized = value
+    .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 

@@ -157,7 +157,13 @@ export const InstallationCaseDetail: React.FC = () => {
         .map((block) => ('text' in block ? block.text : ''))
         .filter(Boolean)
         .join(' '),
-    ) || TEXT.pageDescriptionFallback;
+    ) ||
+    (post
+      ? normalizeMetaText(
+          `${post.title} 설치 사례. 공공기관·기업 종합렌탈 휴먼파트너의 ${post.category ? `${post.category} ` : ''}렌탈·설치 구성을 확인해보세요.`,
+        )
+      : undefined) ||
+    TEXT.pageDescriptionFallback;
 
   const startEdit = async () => {
     if (!post) return;

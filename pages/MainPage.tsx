@@ -19,10 +19,12 @@ export const MainPage: React.FC = () => {
     <main className="bg-white text-black">
       <Seo
         title={buildSeoTitle('종합렌탈 전문기업')}
-        description="기업 환경에 맞춘 사무가구 렌탈부터 설치, 운영 지원까지 제공하는 휴먼파트너의 B2B 렌탈 서비스입니다."
+        description="휴먼파트너는 공공기관·기업 종합렌탈 파트너입니다. 사무기기·IT장비 대량 렌탈(렌탈어때)부터 MICE 행사 대행(행사어때)까지 원스톱 솔루션을 제공합니다."
         canonicalPath="/"
         structuredData={[buildOrganizationStructuredData(), buildWebsiteStructuredData(), buildLocalBusinessStructuredData()]}
       />
+      {/* 페이지의 대표 제목. 슬라이드 배너 문구는 h2로 두고, 화면에는 보이지 않게 한다. */}
+      <h1 className="sr-only">휴먼파트너 | 공공기관·기업 종합렌탈</h1>
       <PopupManager />
 
       <MainVisualSlider />

@@ -304,6 +304,7 @@ export const NoticeDetail: React.FC = () => {
       />
 
       <PublicCollectionHero
+        titleAs="p"
         title={heroContent.title || "정보센터"}
         description={heroContent.description}
         imageUrl={heroContent.imageUrl}

@@ -41,7 +41,7 @@ export const siteBrand = {
       "대표번호 010-4074-6967 | B2B 제휴/대량견적 문의 가능",
     ],
     copyrightOwner: "HUMAN PARTNER",
-    kakaoChatUrl: "http://pf.kakao.com/_iRxghX/chat",
+    kakaoChatUrl: "https://pf.kakao.com/_iRxghX/chat",
     kakaoImagePath: "/kakao.png",
     kakaoButtonAriaLabel: "카카오톡 채널 상담",
     scrollTopAriaLabel: "맨 위로 이동",

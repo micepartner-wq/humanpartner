@@ -24,7 +24,7 @@ const POPUP_SELECT =
   'id,title,image_url,link,start_date,end_date,display_order,is_active,created_at,target_product_code';
 const PRODUCT_DETAIL_SELECT =
   'id,name,category,_parent_category,display_order,external_link_url,price,description,short_description,image_url,stock,discount_rate,rating,review_count,created_at,product_type,basic_components,additional_components,cooperative_components,place_components,food_components';
-const CASE_DETAIL_SELECT = 'id,title,subtitle,image_url,link,content,display_order,is_active,created_at';
+const CASE_DETAIL_SELECT = 'id,title,category,subtitle,image_url,link,content,display_order,is_active,created_at';
 const NOTICE_DETAIL_SELECT =
   'id,title,excerpt,image_url,published_at,category,content_html,display_order,is_active,created_at,updated_at';
 const FAQ_SELECT = 'id,category,question,answer,display_order,created_at,updated_at';
@@ -377,14 +377,15 @@ const loadDatasets = async () => {
     publicVisualEntries,
     installationCaseCategoryEntries,
   ] = await Promise.all([
-    safeFetchRows('products', {
+    // 상품·설치사례를 못 불러오면 빌드를 중단한다. 빈 sitemap이 배포되는 것을 막는다.
+    fetchSupabaseRows('products', {
       select: PRODUCT_DETAIL_SELECT,
       order: 'display_order.asc,created_at.desc',
     }),
     fetchNavMenuRows({
       order: 'display_order.asc',
     }),
-    safeFetchRows('installation_cases', {
+    fetchSupabaseRows('installation_cases', {
       select: CASE_DETAIL_SELECT,
       filters: {
         is_active: 'eq.true',
@@ -450,7 +451,16 @@ const loadDatasets = async () => {
   const orderedNoticePosts = sortNotices(noticePosts || []);
   const orderedFaqs = sortFaqRows(faqs || []);
   const orderedFaqCategories = sortFaqRows(faqCategories || []);
-  const companyContent = companyEntries?.[0]?.content;
+  // 저장된 콘텐츠의 이전 사업장 주소가 페이지 소스(내장 데이터)에도 남지 않도록 바꾼다.
+  const storedCompanyContent = companyEntries?.[0]?.content;
+  const companyContent =
+    storedCompanyContent &&
+    JSON.parse(
+      JSON.stringify(storedCompanyContent).replace(
+        /대전(?:광역시)?\s*대덕구\s*대화로\s*106번길\s*66(?:\s*펜타플렉스)?(?:\s*[,·]?\s*70[56]호)*/g,
+        '대전광역시 중구 중촌동 429-25',
+      ),
+    );
   const publicVisuals = publicVisualEntries?.[0]?.content || DEFAULT_PUBLIC_VISUALS_CONTENT;
   const installationCaseCategories = Array.isArray(installationCaseCategoryEntries?.[0]?.content?.categories)
     ? dedupeCategories(
@@ -777,6 +787,8 @@ const routeToOutputPath = (route) => {
 
 const run = async () => {
   const template = await readFile(templatePath, 'utf8');
+  // 사전 렌더링되지 않은 주소(새 상품, 관리자 등)에 내려줄 빈 껍데기. 메인 페이지의 제목·canonical이 섞이지 않는다.
+  await writeFile(path.join(distDir, 'app.html'), template, 'utf8');
   const { render } = await import(pathToFileURL(serverBundlePath).href);
   const datasets = await loadDatasets();
   const prerenderEntries = buildPrerenderEntries(datasets);

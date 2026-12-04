@@ -119,9 +119,19 @@ export const ProductDetailPage: React.FC = () => {
     return product.description || product.short_description || '제품 상세 정보는 견적 문의를 통해 안내해드립니다.';
   }, [product]);
   const externalProductUrl = normalizeExternalLinkUrl(product?.external_link_url);
+  // 등록된 설명이 없으면 상품명·카테고리·구성품으로 페이지마다 다른 설명을 만든다.
+  const componentNames = (product?.basic_components || []).map((item) => item.name).filter(Boolean).join(', ');
   const metaDescription =
-    normalizeMetaText(product?.short_description || description) ||
-    '기업 환경에 필요한 렌탈 품목입니다. 제품 사양과 구성은 견적 문의를 통해 안내해드립니다.';
+    normalizeMetaText(product?.short_description || product?.description) ||
+    normalizeMetaText(
+      [
+        `${product?.name || ''} 렌탈.`,
+        componentNames && `기본 구성: ${componentNames}.`,
+        `${product?.category || '사무 환경 구성'} 품목을 공공기관·기업 종합렌탈 휴먼파트너에서 견적 문의하세요.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
 
   if (loading) {
     return (
@@ -179,10 +189,16 @@ export const ProductDetailPage: React.FC = () => {
             image: [toAbsoluteUrl(product.image_url || fallbackImage)],
             category: product.category || '사무 환경 구성',
             sku: product.id,
-            brand: {
-              '@type': 'Brand',
-              name: '휴먼파트너',
-            },
+            url: toAbsoluteUrl(product.id ? `/products/${product.id}` : '/products'),
+            ...(product.basic_components?.length
+              ? {
+                  additionalProperty: product.basic_components.map((item) => ({
+                    '@type': 'PropertyValue',
+                    name: item.name,
+                    value: [item.model_name, item.quantity ? `${item.quantity}개` : ''].filter(Boolean).join(' ') || '포함',
+                  })),
+                }
+              : {}),
             ...(product.price > 0
               ? {
                   offers: {

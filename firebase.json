@@ -16,6 +16,8 @@
     {
       "site": "humanpartner-77b4c",
       "public": "dist",
+      "trailingSlash": false,
+      "predeploy": ["node scripts/seo-check.mjs"],
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "headers": [
         {
@@ -45,13 +47,15 @@
         },
         {
           "source": "**",
-          "destination": "/index.html"
+          "destination": "/app.html"
         }
       ]
     },
     {
       "target": "enterprise",
       "public": "dist",
+      "trailingSlash": false,
+      "predeploy": ["node scripts/seo-check.mjs"],
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "headers": [
         {
@@ -81,7 +85,7 @@
         },
         {
           "source": "**",
-          "destination": "/index.html"
+          "destination": "/app.html"
         }
       ]
     }
