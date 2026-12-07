@@ -322,6 +322,23 @@ const getRouteSegments = (rawPath) => getNormalizedRoutePath(rawPath)
     .split("/")
     .filter(Boolean)
     .map(decodeRouteSegment);
+// 첨부파일은 본문 HTML의 첨부 블록에 저장되어 있어, 목록에서도 여기서 꺼내 쓴다.
+const parseNoticeAttachments = (html) => {
+    if (typeof html !== "string")
+        return [];
+    const block = html.match(/<!--hp-attachments:start-->([\s\S]*?)<!--hp-attachments:end-->/);
+    if (!block)
+        return [];
+    const decode = (value) => value.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const results = [];
+    for (const match of block[1].matchAll(/<a[^>]+href="([^"]+)"[^>]*>([^<]+)<\/a>/g)) {
+        const url = decode(match[1]);
+        const name = decode(match[2]);
+        if (url && name)
+            results.push({ name, url });
+    }
+    return results;
+};
 const createNoticeSummary = (item) => ({
     id: toStringValue(item.id),
     title: toStringValue(item.title),
@@ -329,6 +346,7 @@ const createNoticeSummary = (item) => ({
     imageUrl: toStringValue(item.image_url),
     publishedAt: toIsoDate(item.published_at),
     category: toStringValue(item.category),
+    attachments: parseNoticeAttachments(item.content_html),
     displayOrder: toNumber(item.display_order),
     isActive: item.is_active !== false,
     created_at: toOptionalString(item.created_at),
@@ -506,8 +524,9 @@ const loadCaseDetailPayload = async (id) => {
     };
 };
 const loadNoticesPayload = async () => {
+    // 첨부 표시를 위해 본문(content_html)까지 읽고, 응답에는 첨부 목록만 담는다.
     const rows = await safeFetchSupabaseRows("notice_posts", {
-        select: NOTICE_SUMMARY_SELECT,
+        select: NOTICE_DETAIL_SELECT,
         filters: {
             is_active: "eq.true",
         },

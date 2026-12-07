@@ -322,6 +322,18 @@ const fetchNavMenuRows = async (options = {}) => {
   }
 };
 
+// 첨부파일은 본문 HTML의 첨부 블록에 저장되어 있어, 목록용 요약에도 꺼내 담는다.
+const parseNoticeAttachments = (html) => {
+  if (typeof html !== 'string') return [];
+  const block = html.match(/<!--hp-attachments:start-->([\s\S]*?)<!--hp-attachments:end-->/);
+  if (!block) return [];
+  const decode = (value) =>
+    value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return [...block[1].matchAll(/<a[^>]+href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+    .map((match) => ({ url: decode(match[1]), name: decode(match[2]) }))
+    .filter((item) => item.url && item.name);
+};
+
 const mapNoticeSummary = (item) => ({
   id: item.id,
   title: item.title,
@@ -329,6 +341,7 @@ const mapNoticeSummary = (item) => ({
   imageUrl: item.image_url,
   publishedAt: normalizeDateOnly(item.published_at),
   category: item.category,
+  attachments: parseNoticeAttachments(item.content_html),
   displayOrder: item.display_order,
   isActive: item.is_active !== false,
   created_at: item.created_at,
